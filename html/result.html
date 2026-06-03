@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
@@ -10,30 +10,39 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
-        <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+        <div class="toolbar">
+            <div class="tool-group premium-only">
+                <button id="drawArrow" class="tool-btn" title="Arrow">↗️</button>
+                <button id="drawRect" class="tool-btn" title="Rectangle">⬜</button>
+                <button id="drawText" class="tool-btn" title="Text">Txt</button>
+                <button id="clearAnnotations" class="tool-btn" title="Clear All">🗑️</button>
+                <div class="divider"></div>
+            </div>
+            <div class="tool-group">
+                <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
+                <select id="formatSelect" class="select">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG (PRO)</option>
+                    <option value="webp">WebP (PRO)</option>
+                    <option value="pdf">PDF (PRO)</option>
+                </select>
+                <button id="downloadBtn" class="btn download-btn">Download</button>
+                <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            </div>
         </div>
     </header>
+
     <main>
         <div id="loading">
             <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+            <p>Processing your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
-        </div>
-        <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
-            </div>
+            <canvas id="annotationCanvas"></canvas>
         </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
