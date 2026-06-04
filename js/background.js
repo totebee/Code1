@@ -18,7 +18,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            title: request.title,
+            url: request.url
         };
         chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
     }
