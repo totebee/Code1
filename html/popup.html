@@ -7,19 +7,24 @@
 <body>
     <div class="container">
         <header>
-            <img src="../assets/icon32.png" alt="Kit Logo">
+            <img src="../assets/icon128.png" alt="Kit Logo">
             <h1>Kit Screenshot</h1>
         </header>
         <div class="content">
             <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
-                Capture Full Page
+                <span>📸</span> Capture Full Page
+            </button>
+            <button id="captureVisible" class="btn secondary-btn">
+                <span>🖼️</span> Capture Visible
+            </button>
+            <button id="captureArea" class="btn secondary-btn">
+                <span>✂️</span> Capture Area (PRO)
             </button>
             <div id="status" class="status-msg">Ready</div>
         </div>
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <button id="goPremium" class="btn primary-btn" style="background-color: #10b981;">Go Premium</button>
+            <button id="manageSubscription" class="btn secondary-btn hidden">Manage Subscription</button>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>
