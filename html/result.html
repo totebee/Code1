@@ -10,11 +10,27 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <div class="tool-group premium-feature" data-feature="annotations">
+                <button id="toolArrow" class="tool-btn" title="Arrow">↗️</button>
+                <button id="toolRect" class="tool-btn" title="Rectangle">⬜</button>
+                <button id="toolText" class="tool-btn" title="Text">T</button>
+                <input type="color" id="toolColor" value="#ff0000" title="Color">
+                <button id="clearAnnotations" class="tool-btn" title="Clear All">🗑️</button>
+            </div>
+            <div class="tool-group">
+                <button id="cropBtn" class="btn premium-btn premium-feature" data-feature="crop">Crop Image (PRO)</button>
+            </div>
+        </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input premium-feature" data-feature="custom_filename">
+            <select id="exportFormat" class="input">
+                <option value="png">PNG</option>
+                <option value="jpg" class="premium-feature" data-feature="advanced_exports">JPG (PRO)</option>
+                <option value="webp" class="premium-feature" data-feature="advanced_exports">WebP (PRO)</option>
+                <option value="pdf" class="premium-feature" data-feature="pdf_export">PDF (PRO)</option>
+            </select>
+            <button id="downloadBtn" class="btn primary-btn">Download</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
@@ -23,8 +39,9 @@
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>

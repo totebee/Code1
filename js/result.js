@@ -1,5 +1,16 @@
 const extpay = ExtPay('kit');
 let userPaid = false;
+let pageData = {url: '', title: '', date: new Date().toLocaleDateString()};
+
+const canvas = document.getElementById('resultCanvas');
+const ctx = canvas.getContext('2d');
+const annCanvas = document.getElementById('annotationCanvas');
+const annCtx = annCanvas.getContext('2d');
+
+let annotations = [];
+let currentTool = null;
+let isDrawing = false;
+let startX, startY;
 
 async function checkUser() {
     try {
@@ -7,14 +18,14 @@ async function checkUser() {
         userPaid = user.paid;
         if (userPaid) {
             document.getElementById('goPremium').classList.add('hidden');
-            document.querySelectorAll('.premium-btn').forEach(btn => {
-                btn.textContent = btn.textContent.replace('(PRO)', '').trim();
-                btn.style.borderColor = '#10b981';
-                btn.style.color = '#10b981';
-            });
-            document.querySelectorAll('.premium-input').forEach(input => {
-                input.placeholder = input.placeholder.replace('(PRO)', '').trim();
-                input.style.borderColor = '#10b981';
+            document.querySelectorAll('.premium-feature').forEach(el => {
+                if (el.tagName === 'BUTTON' || el.tagName === 'INPUT') {
+                    el.placeholder = (el.placeholder || '').replace('(PRO)', '').trim();
+                    el.textContent = el.textContent.replace('(PRO)', '').trim();
+                }
+                if (el.tagName === 'OPTION') {
+                    el.textContent = el.textContent.replace('(PRO)', '').trim();
+                }
             });
         }
     } catch (e) {
@@ -31,9 +42,9 @@ async function init() {
             return;
         }
 
-        const {captures, totalWidth, totalHeight, devicePixelRatio} = response;
-        const canvas = document.getElementById('resultCanvas');
-        const ctx = canvas.getContext('2d');
+        const {captures, totalWidth, totalHeight, devicePixelRatio, crop, url, title} = response;
+        pageData.url = url || '';
+        pageData.title = title || 'Screenshot';
 
         canvas.width = totalWidth * devicePixelRatio;
         canvas.height = totalHeight * devicePixelRatio;
@@ -49,66 +60,200 @@ async function init() {
             });
         }
 
+        if (crop) {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = crop.w;
+            tempCanvas.height = crop.h;
+            tempCanvas.getContext('2d').drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+            canvas.width = crop.w;
+            canvas.height = crop.h;
+            ctx.drawImage(tempCanvas, 0, 0);
+        }
+
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('canvasContainer').classList.remove('hidden');
+        setupAnnotationCanvas();
     });
 }
 
-function getFilename(extension) {
-    const input = document.getElementById('filenameInput');
-    if (userPaid && input.value) {
-        return input.value.endsWith('.' + extension) ? input.value : input.value + '.' + extension;
-    }
-    return `screenshot_${new Date().getTime()}.${extension}`;
+function setupAnnotationCanvas() {
+    annCanvas.width = canvas.width;
+    annCanvas.height = canvas.height;
+    annCanvas.style.width = canvas.clientWidth + 'px';
+    annCanvas.style.height = canvas.clientHeight + 'px';
 }
 
-document.getElementById('downloadPng').addEventListener('click', () => {
-    const canvas = document.getElementById('resultCanvas');
-    const link = document.createElement('a');
-    link.download = getFilename('png');
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+// Annotation Logic
+document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (!userPaid) {
+            extpay.openPaymentPage();
+            return;
+        }
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        if (currentTool === btn.id.replace('tool', '').toLowerCase()) {
+            currentTool = null;
+        } else {
+            currentTool = btn.id.replace('tool', '').toLowerCase();
+            btn.classList.add('active');
+        }
+    });
 });
 
-document.getElementById('downloadPdf').addEventListener('click', async () => {
-    if (!userPaid) {
+annCanvas.addEventListener('mousedown', (e) => {
+    if (!currentTool) return;
+    isDrawing = true;
+    const rect = annCanvas.getBoundingClientRect();
+    const scaleX = annCanvas.width / rect.width;
+    const scaleY = annCanvas.height / rect.height;
+    startX = (e.clientX - rect.left) * scaleX;
+    startY = (e.clientY - rect.top) * scaleY;
+
+    if (currentTool === 'text') {
+        const text = prompt('Enter text:');
+        if (text) {
+            annotations.push({
+                type: 'text',
+                x: startX,
+                y: startY,
+                text: text,
+                color: document.getElementById('toolColor').value
+            });
+            drawAnnotations();
+        }
+        isDrawing = false;
+    }
+});
+
+annCanvas.addEventListener('mousemove', (e) => {
+    if (!isDrawing || currentTool === 'text') return;
+    const rect = annCanvas.getBoundingClientRect();
+    const scaleX = annCanvas.width / rect.width;
+    const scaleY = annCanvas.height / rect.height;
+    const currentX = (e.clientX - rect.left) * scaleX;
+    const currentY = (e.clientY - rect.top) * scaleY;
+
+    drawAnnotations();
+    drawPreview(currentX, currentY);
+});
+
+annCanvas.addEventListener('mouseup', (e) => {
+    if (!isDrawing || currentTool === 'text') return;
+    isDrawing = false;
+    const rect = annCanvas.getBoundingClientRect();
+    const scaleX = annCanvas.width / rect.width;
+    const scaleY = annCanvas.height / rect.height;
+    const endX = (e.clientX - rect.left) * scaleX;
+    const endY = (e.clientY - rect.top) * scaleY;
+
+    annotations.push({
+        type: currentTool,
+        startX, startY, endX, endY,
+        color: document.getElementById('toolColor').value
+    });
+    drawAnnotations();
+});
+
+function drawAnnotations() {
+    annCtx.clearRect(0, 0, annCanvas.width, annCanvas.height);
+    annotations.forEach(ann => {
+        annCtx.strokeStyle = ann.color;
+        annCtx.fillStyle = ann.color;
+        annCtx.lineWidth = 5;
+
+        if (ann.type === 'rect') {
+            annCtx.strokeRect(ann.startX, ann.startY, ann.endX - ann.startX, ann.endY - ann.startY);
+        } else if (ann.type === 'arrow') {
+            drawArrow(annCtx, ann.startX, ann.startY, ann.endX, ann.endY);
+        } else if (ann.type === 'text') {
+            annCtx.font = '40px Arial';
+            annCtx.fillText(ann.text, ann.x, ann.y);
+        }
+    });
+}
+
+function drawPreview(currentX, currentY) {
+    annCtx.strokeStyle = document.getElementById('toolColor').value;
+    annCtx.fillStyle = document.getElementById('toolColor').value;
+    annCtx.lineWidth = 5;
+
+    if (currentTool === 'rect') {
+        annCtx.strokeRect(startX, startY, currentX - startX, currentY - startY);
+    } else if (currentTool === 'arrow') {
+        drawArrow(annCtx, startX, startY, currentX, currentY);
+    }
+}
+
+function drawArrow(context, fromx, fromy, tox, toy) {
+    const headlen = 20;
+    const dx = tox - fromx;
+    const dy = toy - fromy;
+    const angle = Math.atan2(dy, dx);
+    context.beginPath();
+    context.moveTo(fromx, fromy);
+    context.lineTo(tox, toy);
+    context.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+    context.moveTo(tox, toy);
+    context.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+    context.stroke();
+}
+
+document.getElementById('clearAnnotations').addEventListener('click', () => {
+    annotations = [];
+    drawAnnotations();
+});
+
+// Export and Filename Logic
+function getFilename(extension) {
+    let filename = document.getElementById('filenameInput').value;
+    if (!userPaid || !filename) {
+        filename = 'screenshot_{date}';
+    }
+
+    filename = filename
+        .replace(/{title}/g, pageData.title)
+        .replace(/{url}/g, pageData.url.replace(/https?:\/\//, '').split('/')[0])
+        .replace(/{date}/g, new Date().toISOString().split('T')[0]);
+
+    return filename.endsWith('.' + extension) ? filename : filename + '.' + extension;
+}
+
+document.getElementById('downloadBtn').addEventListener('click', async () => {
+    const format = document.getElementById('exportFormat').value;
+
+    if (['jpg', 'webp', 'pdf'].includes(format) && !userPaid) {
         extpay.openPaymentPage();
         return;
     }
 
-    const { jsPDF } = window.jspdf;
-    const canvas = document.getElementById('resultCanvas');
-    const imgData = canvas.toDataURL('image/jpeg', 0.8);
+    // Merge canvases for export
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exportCtx = exportCanvas.getContext('2d');
+    exportCtx.drawImage(canvas, 0, 0);
+    exportCtx.drawImage(annCanvas, 0, 0);
 
-    // Calculate PDF dimensions
-    const imgWidth = 210; // A4 width in mm
-    const pageHeight = 297; // A4 height in mm
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-    const doc = new jsPDF('p', 'mm', 'a4');
-    let heightLeft = imgHeight;
-    let position = 0;
-
-    doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-
-    while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        doc.addPage();
-        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+    if (format === 'pdf') {
+        const { jsPDF } = window.jspdf;
+        const imgData = exportCanvas.toDataURL('image/jpeg', 0.9);
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save(getFilename('pdf'));
+    } else {
+        const link = document.createElement('a');
+        link.download = getFilename(format);
+        link.href = exportCanvas.toDataURL(`image/${format === 'jpg' ? 'jpeg' : format}`, 0.9);
+        link.click();
     }
-
-    doc.save(getFilename('pdf'));
-});
-
-document.getElementById('goPremium').addEventListener('click', () => {
-    extpay.openPaymentPage();
 });
 
 // Basic Crop Logic
 let isCropping = false;
-let startX, startY, endX, endY;
+let cropStartX, cropStartY;
 
 document.getElementById('cropBtn').addEventListener('click', () => {
     if (!userPaid) {
@@ -124,10 +269,10 @@ const cropArea = document.getElementById('cropArea');
 
 cropOverlay.addEventListener('mousedown', (e) => {
     if (!isCropping) return;
-    startX = e.clientX;
-    startY = e.clientY;
-    cropArea.style.left = startX + 'px';
-    cropArea.style.top = startY + 'px';
+    cropStartX = e.clientX;
+    cropStartY = e.clientY;
+    cropArea.style.left = cropStartX + 'px';
+    cropArea.style.top = cropStartY + 'px';
     cropArea.style.width = '0px';
     cropArea.style.height = '0px';
     cropArea.classList.remove('hidden');
@@ -135,13 +280,10 @@ cropOverlay.addEventListener('mousedown', (e) => {
 
 cropOverlay.addEventListener('mousemove', (e) => {
     if (!isCropping || e.buttons !== 1) return;
-    endX = e.clientX;
-    endY = e.clientY;
-
-    const width = Math.abs(endX - startX);
-    const height = Math.abs(endY - startY);
-    const left = Math.min(startX, endX);
-    const top = Math.min(startY, endY);
+    const width = Math.abs(e.clientX - cropStartX);
+    const height = Math.abs(e.clientY - cropStartY);
+    const left = Math.min(cropStartX, e.clientX);
+    const top = Math.min(cropStartY, e.clientY);
 
     cropArea.style.width = width + 'px';
     cropArea.style.height = height + 'px';
@@ -150,29 +292,25 @@ cropOverlay.addEventListener('mousemove', (e) => {
 });
 
 document.getElementById('confirmCrop').addEventListener('click', () => {
-    const canvas = document.getElementById('resultCanvas');
     const rect = canvas.getBoundingClientRect();
-
-    // Translate screen coordinates to canvas coordinates
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
 
-    const cropX = (Math.min(startX, endX) - rect.left) * scaleX;
-    const cropY = (Math.min(startY, endY) - rect.top) * scaleY;
-    const cropW = Math.abs(endX - startX) * scaleX;
-    const cropH = Math.abs(endY - startY) * scaleY;
+    const cropX = (parseInt(cropArea.style.left) - rect.left) * scaleX;
+    const cropY = (parseInt(cropArea.style.top) - rect.top) * scaleY;
+    const cropW = parseInt(cropArea.style.width) * scaleX;
+    const cropH = parseInt(cropArea.style.height) * scaleY;
 
     const newCanvas = document.createElement('canvas');
     newCanvas.width = cropW;
     newCanvas.height = cropH;
-    const newCtx = newCanvas.getContext('2d');
-
-    newCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+    newCanvas.getContext('2d').drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
     canvas.width = cropW;
     canvas.height = cropH;
-    canvas.getContext('2d').drawImage(newCanvas, 0, 0);
-
+    ctx.drawImage(newCanvas, 0, 0);
+    setupAnnotationCanvas();
+    drawAnnotations();
     cancelCrop();
 });
 
@@ -181,8 +319,12 @@ document.getElementById('cancelCrop').addEventListener('click', cancelCrop);
 function cancelCrop() {
     isCropping = false;
     document.getElementById('cropOverlay').classList.add('hidden');
-    cropArea.style.width = '0px';
-    cropArea.style.height = '0px';
+    cropArea.classList.add('hidden');
 }
 
+document.getElementById('goPremium').addEventListener('click', () => {
+    extpay.openPaymentPage();
+});
+
 init();
+window.addEventListener('resize', setupAnnotationCanvas);
