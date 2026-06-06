@@ -18,12 +18,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            crop: request.crop || null,
+            url: request.url,
+            title: request.title
         };
         chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
     }
 
     if (request.action === 'get_captures') {
         sendResponse(currentCaptures);
+    }
+
+    if (request.action === 'check_premium') {
+        extpay.getUser().then(user => {
+            sendResponse(user.paid);
+        });
+        return true;
     }
 });

@@ -10,11 +10,32 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="btnPointer" class="tool-btn active" title="Pointer">🖱️</button>
+                <button id="btnRect" class="tool-btn premium-feature" title="Rectangle">⬜</button>
+                <button id="btnArrow" class="tool-btn premium-feature" title="Arrow">➡️</button>
+                <button id="btnText" class="tool-btn premium-feature" title="Text">T</button>
+                <button id="btnBlur" class="tool-btn premium-feature" title="Blur">🌫️</button>
+                <input type="color" id="colorPicker" value="#ef4444" class="premium-feature">
+            </div>
+            <div class="tool-group">
+                <button id="undoBtn" class="tool-btn premium-feature" title="Undo">↩️</button>
+                <button id="redoBtn" class="tool-btn premium-feature" title="Redo">↪️</button>
+                <button id="cropBtn" class="tool-btn premium-feature">Crop (PRO)</button>
+            </div>
+        </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <div class="dropdown">
+                <button class="btn primary-btn">Download ▼</button>
+                <div class="dropdown-content">
+                    <a href="#" id="downloadPng">PNG Image</a>
+                    <a href="#" id="downloadJpg" class="premium-feature">JPG Image (PRO)</a>
+                    <a href="#" id="downloadWebp" class="premium-feature">WebP Image (PRO)</a>
+                    <a href="#" id="downloadPdf" class="premium-feature">PDF Document (PRO)</a>
+                </div>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
@@ -23,14 +44,15 @@
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn primary-btn">Confirm Crop</button>
+                <button id="cancelCrop" class="btn secondary-btn">Cancel</button>
             </div>
         </div>
     </main>
