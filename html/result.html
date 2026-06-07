@@ -12,19 +12,39 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <div class="dropdown">
+                <button class="btn">Download ▼</button>
+                <div class="dropdown-content">
+                    <button id="downloadPng">PNG</button>
+                    <button id="downloadJpg" class="premium-btn">JPG (PRO)</button>
+                    <button id="downloadPdf" class="premium-btn">PDF (PRO)</button>
+                </div>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
+        <div id="toolbar" class="hidden">
+            <button id="toolArrow" class="tool-btn" title="Arrow">↗️</button>
+            <button id="toolRect" class="tool-btn" title="Rectangle">⬜</button>
+            <button id="toolText" class="tool-btn" title="Text">T</button>
+            <button id="toolBlur" class="tool-btn premium-btn" title="Blur (PRO)">🌫️</button>
+            <div class="divider"></div>
+            <input type="color" id="toolColor" value="#ff0000">
+            <div class="divider"></div>
+            <button id="toolUndo" class="tool-btn" title="Undo">↩️</button>
+            <button id="toolRedo" class="tool-btn" title="Redo">↪️</button>
+            <button id="cropBtn" class="tool-btn premium-btn" title="Crop (PRO)">✂️</button>
+        </div>
+
         <div id="loading">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>

@@ -1,5 +1,6 @@
 const extpay = ExtPay('kit');
 let userPaid = false;
+let pageData = null;
 
 async function checkUser() {
     try {
@@ -31,15 +32,16 @@ async function init() {
             return;
         }
 
-        const {captures, totalWidth, totalHeight, devicePixelRatio} = response;
+        pageData = response;
+        const {captures, totalWidth, totalHeight, devicePixelRatio, crop} = response;
         const canvas = document.getElementById('resultCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
         canvas.width = totalWidth * devicePixelRatio;
         canvas.height = totalHeight * devicePixelRatio;
 
-        for (const capture of captures) {
-            await new Promise((resolve) => {
+        const loadPromises = captures.map(capture => {
+            return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
                     ctx.drawImage(img, capture.x * devicePixelRatio, capture.y * devicePixelRatio);
@@ -47,26 +49,265 @@ async function init() {
                 };
                 img.src = capture.dataUrl;
             });
+        });
+
+        await Promise.all(loadPromises);
+
+        if (crop) {
+            const cropX = crop.x * devicePixelRatio;
+            const cropY = crop.y * devicePixelRatio;
+            const cropW = crop.width * devicePixelRatio;
+            const cropH = crop.height * devicePixelRatio;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = cropW;
+            tempCanvas.height = cropH;
+            tempCanvas.getContext('2d').drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            canvas.width = cropW;
+            canvas.height = cropH;
+            ctx.drawImage(tempCanvas, 0, 0);
         }
 
         document.getElementById('loading').classList.add('hidden');
+        document.getElementById('toolbar').classList.remove('hidden');
         document.getElementById('canvasContainer').classList.remove('hidden');
+
+        setupAnnotationCanvas();
     });
+}
+
+const annotations = [];
+const redoStack = [];
+let currentTool = 'arrow';
+let isDrawing = false;
+let startX_draw, startY_draw;
+
+function setupAnnotationCanvas() {
+    const mainCanvas = document.getElementById('resultCanvas');
+    const annCanvas = document.getElementById('annotationCanvas');
+    annCanvas.width = mainCanvas.width;
+    annCanvas.height = mainCanvas.height;
+
+    const ctx = annCanvas.getContext('2d');
+
+    annCanvas.addEventListener('mousedown', startDrawing);
+    annCanvas.addEventListener('mousemove', draw);
+    annCanvas.addEventListener('mouseup', endDrawing);
+
+    document.getElementById('toolArrow').onclick = () => setTool('arrow');
+    document.getElementById('toolRect').onclick = () => setTool('rect');
+    document.getElementById('toolText').onclick = () => setTool('text');
+    document.getElementById('toolBlur').onclick = () => {
+        if (!userPaid) return extpay.openPaymentPage();
+        setTool('blur');
+    };
+
+    document.getElementById('toolUndo').onclick = undo;
+    document.getElementById('toolRedo').onclick = redo;
+}
+
+function undo() {
+    if (annotations.length > 0) {
+        const ann = annotations.pop();
+        if (ann.tool === 'blur' && ann.originalData) {
+            const canvas = document.getElementById('resultCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.putImageData(ann.originalData, ann.x, ann.y);
+        }
+        redoStack.push(ann);
+        const annCanvas = document.getElementById('annotationCanvas');
+        renderAnnotations(annCanvas.getContext('2d'));
+    }
+}
+
+function redo() {
+    if (redoStack.length > 0) {
+        const ann = redoStack.pop();
+        if (ann.tool === 'blur') {
+            applyBlur(ann.x, ann.y, ann.w, ann.h);
+        }
+        annotations.push(ann);
+        const annCanvas = document.getElementById('annotationCanvas');
+        renderAnnotations(annCanvas.getContext('2d'));
+    }
+}
+
+function setTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('tool' + tool.charAt(0).toUpperCase() + tool.slice(1)).classList.add('active');
+}
+
+function startDrawing(e) {
+    isDrawing = true;
+    const rect = e.target.getBoundingClientRect();
+    startX_draw = e.clientX - rect.left;
+    startY_draw = e.clientY - rect.top;
+}
+
+function draw(e) {
+    if (!isDrawing) return;
+    const annCanvas = document.getElementById('annotationCanvas');
+    const ctx = annCanvas.getContext('2d');
+    const rect = e.target.getBoundingClientRect();
+    const currentX = e.clientX - rect.left;
+    const currentY = e.clientY - rect.top;
+
+    ctx.clearRect(0, 0, annCanvas.width, annCanvas.height);
+    renderAnnotations(ctx);
+
+    const color = document.getElementById('toolColor').value;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 5;
+
+    if (currentTool === 'arrow') {
+        drawArrow(ctx, startX_draw, startY_draw, currentX, currentY);
+    } else if (currentTool === 'rect') {
+        ctx.strokeRect(startX_draw, startY_draw, currentX - startX_draw, currentY - startY_draw);
+    } else if (currentTool === 'blur') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.fillRect(startX_draw, startY_draw, currentX - startX_draw, currentY - startY_draw);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(startX_draw, startY_draw, currentX - startX_draw, currentY - startY_draw);
+        ctx.setLineDash([]);
+    }
+}
+
+function endDrawing(e) {
+    if (!isDrawing) return;
+    isDrawing = false;
+    const rect = e.target.getBoundingClientRect();
+    const endX = e.clientX - rect.left;
+    const endY = e.clientY - rect.top;
+    const color = document.getElementById('toolColor').value;
+
+    if (currentTool === 'text') {
+        const text = prompt('Enter text:');
+        if (text) {
+            annotations.push({tool: 'text', x: startX_draw, y: startY_draw, text, color});
+        }
+    } else if (currentTool === 'blur') {
+        const canvas = document.getElementById('resultCanvas');
+        const ctx = canvas.getContext('2d');
+        const originalData = ctx.getImageData(startX_draw, startY_draw, endX - startX_draw, endY - startY_draw);
+        applyBlur(startX_draw, startY_draw, endX - startX_draw, endY - startY_draw);
+        annotations.push({tool: 'blur', x: startX_draw, y: startY_draw, w: endX - startX_draw, h: endY - startY_draw, originalData});
+    } else {
+        annotations.push({tool: currentTool, x1: startX_draw, y1: startY_draw, x2: endX, y2: endY, color});
+    }
+
+    redoStack.length = 0;
+    const annCanvas = document.getElementById('annotationCanvas');
+    renderAnnotations(annCanvas.getContext('2d'));
+}
+
+function drawArrow(ctx, x1, y1, x2, y2) {
+    const headlen = 15;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const angle = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.stroke();
+}
+
+function renderAnnotations(ctx) {
+    const annCanvas = document.getElementById('annotationCanvas');
+    ctx.clearRect(0, 0, annCanvas.width, annCanvas.height);
+
+    annotations.forEach(ann => {
+        ctx.strokeStyle = ann.color;
+        ctx.fillStyle = ann.color;
+        ctx.lineWidth = 5;
+
+        if (ann.tool === 'arrow') {
+            drawArrow(ctx, ann.x1, ann.y1, ann.x2, ann.y2);
+        } else if (ann.tool === 'rect') {
+            ctx.strokeRect(ann.x1, ann.y1, ann.x2 - ann.x1, ann.y2 - ann.y1);
+        } else if (ann.tool === 'text') {
+            ctx.font = '24px Arial';
+            ctx.fillText(ann.text, ann.x, ann.y);
+        } else if (ann.tool === 'blur') {
+            // Blur is applied to resultCanvas directly for simplicity in this implementation
+            // But we could keep it here if we want it undoable
+        }
+    });
+}
+
+function applyBlur(x, y, w, h) {
+    const canvas = document.getElementById('resultCanvas');
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.getImageData(x, y, w, h);
+
+    // Very simple blur (pixelation)
+    const size = 10;
+    for (let py = 0; py < h; py += size) {
+        for (let px = 0; px < w; px += size) {
+            const r = imageData.data[((py * w) + px) * 4];
+            const g = imageData.data[((py * w) + px) * 4 + 1];
+            const b = imageData.data[((py * w) + px) * 4 + 2];
+
+            for (let ny = 0; ny < size && py + ny < h; ny++) {
+                for (let nx = 0; nx < size && px + nx < w; nx++) {
+                    const i = (((py + ny) * w) + (px + nx)) * 4;
+                    imageData.data[i] = r;
+                    imageData.data[i + 1] = g;
+                    imageData.data[i + 2] = b;
+                }
+            }
+        }
+    }
+    ctx.putImageData(imageData, x, y);
 }
 
 function getFilename(extension) {
     const input = document.getElementById('filenameInput');
-    if (userPaid && input.value) {
-        return input.value.endsWith('.' + extension) ? input.value : input.value + '.' + extension;
+    let filename = input.value;
+
+    if (userPaid && filename) {
+        if (pageData) {
+            const date = new Date().toISOString().split('T')[0];
+            filename = filename.replace(/{title}/g, pageData.title || 'capture');
+            filename = filename.replace(/{url}/g, (pageData.url || 'url').replace(/https?:\/\//, '').replace(/\//g, '_'));
+            filename = filename.replace(/{date}/g, date);
+        }
+        return filename.endsWith('.' + extension) ? filename : filename + '.' + extension;
     }
     return `screenshot_${new Date().getTime()}.${extension}`;
 }
 
+function getStitchedCanvas() {
+    const mainCanvas = document.getElementById('resultCanvas');
+    const annCanvas = document.getElementById('annotationCanvas');
+    const stitched = document.createElement('canvas');
+    stitched.width = mainCanvas.width;
+    stitched.height = mainCanvas.height;
+    const ctx = stitched.getContext('2d');
+    ctx.drawImage(mainCanvas, 0, 0);
+    ctx.drawImage(annCanvas, 0, 0);
+    return stitched;
+}
+
 document.getElementById('downloadPng').addEventListener('click', () => {
-    const canvas = document.getElementById('resultCanvas');
+    const canvas = getStitchedCanvas();
     const link = document.createElement('a');
     link.download = getFilename('png');
     link.href = canvas.toDataURL('image/png');
+    link.click();
+});
+
+document.getElementById('downloadJpg').addEventListener('click', () => {
+    if (!userPaid) return extpay.openPaymentPage();
+    const canvas = getStitchedCanvas();
+    const link = document.createElement('a');
+    link.download = getFilename('jpg');
+    link.href = canvas.toDataURL('image/jpeg', 0.9);
     link.click();
 });
 
@@ -77,26 +318,42 @@ document.getElementById('downloadPdf').addEventListener('click', async () => {
     }
 
     const { jsPDF } = window.jspdf;
-    const canvas = document.getElementById('resultCanvas');
-    const imgData = canvas.toDataURL('image/jpeg', 0.8);
+    const canvas = getStitchedCanvas();
 
-    // Calculate PDF dimensions
-    const imgWidth = 210; // A4 width in mm
-    const pageHeight = 297; // A4 height in mm
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    // PDF dimensions
+    const pdfWidth = 210; // A4 mm
+    const pdfHeight = 297; // A4 mm
+    const canvasRatio = canvas.height / canvas.width;
+    const imgWidth = pdfWidth;
+    const imgHeight = pdfWidth * canvasRatio;
 
     const doc = new jsPDF('p', 'mm', 'a4');
-    let heightLeft = imgHeight;
-    let position = 0;
 
-    doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
+    if (imgHeight <= pdfHeight) {
+        // Fits in one page
+        const imgData = canvas.toDataURL('image/jpeg', 0.9);
+        doc.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
+    } else {
+        // Multi-page logic: split canvas into segments
+        let remainingHeight = canvas.height;
+        let sourceY = 0;
+        const segmentCanvas = document.createElement('canvas');
+        segmentCanvas.width = canvas.width;
+        const segmentHeightPx = (canvas.width * pdfHeight) / pdfWidth;
 
-    while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        doc.addPage();
-        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+        while (remainingHeight > 0) {
+            const currentSegmentHeight = Math.min(remainingHeight, segmentHeightPx);
+            segmentCanvas.height = currentSegmentHeight;
+            const sCtx = segmentCanvas.getContext('2d');
+            sCtx.drawImage(canvas, 0, sourceY, canvas.width, currentSegmentHeight, 0, 0, canvas.width, currentSegmentHeight);
+
+            const imgData = segmentCanvas.toDataURL('image/jpeg', 0.9);
+            doc.addImage(imgData, 'JPEG', 0, 0, pdfWidth, (currentSegmentHeight * pdfWidth) / canvas.width);
+
+            remainingHeight -= currentSegmentHeight;
+            sourceY += currentSegmentHeight;
+            if (remainingHeight > 0) doc.addPage();
+        }
     }
 
     doc.save(getFilename('pdf'));
