@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
@@ -10,27 +10,38 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
-        <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="toolArrow" class="tool-btn" title="Arrow (PRO)">🏹</button>
+                <button id="toolRect" class="tool-btn" title="Rectangle (PRO)">⬜</button>
+                <button id="toolText" class="tool-btn" title="Text (PRO)">T</button>
+                <button id="toolBlur" class="tool-btn" title="Blur (PRO)">🌫️</button>
+                <div class="divider"></div>
+                <button id="undoBtn" class="tool-btn" title="Undo (PRO)">↩️</button>
+                <button id="redoBtn" class="tool-btn" title="Redo (PRO)">↪️</button>
+            </div>
+            <div class="tool-group">
+                <input type="text" id="filenameInput" placeholder="Filename (PRO: {title}, {date})" class="input premium-input">
+                <select id="exportFormat" class="input">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG (PRO)</option>
+                    <option value="webp">WebP (PRO)</option>
+                    <option value="pdf">PDF (PRO)</option>
+                </select>
+                <button id="downloadBtn" class="btn primary-btn">Download</button>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
         <div id="loading">
             <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+            <p>Processing your capture...</p>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
-        <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+        <div id="canvasWrapper" class="hidden">
+            <div id="canvasContainer">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
             </div>
         </div>
     </main>

@@ -1,7 +1,30 @@
 const extpay = ExtPay('kit');
+let userPaid = false;
 
-document.getElementById('captureFullPage').addEventListener('click', async () => {
+async function checkUser() {
+    try {
+        const user = await extpay.getUser();
+        userPaid = user.paid;
+        if (userPaid) {
+            document.getElementById('goPremium').classList.add('hidden');
+            document.getElementById('manageSubscription').classList.remove('hidden');
+            const premiumBtn = document.getElementById('captureSelection');
+            premiumBtn.classList.remove('premium');
+            premiumBtn.querySelector('.title').textContent = 'Selected Area';
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function handleCapture(action) {
+    if (action === 'capture_selection' && !userPaid) {
+        extpay.openPaymentPage();
+        return;
+    }
+
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+    if (!tab) return;
 
     if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
         document.getElementById('status').textContent = 'Cannot capture internal pages.';
@@ -10,38 +33,33 @@ document.getElementById('captureFullPage').addEventListener('click', async () =>
 
     document.getElementById('status').textContent = 'Capturing...';
 
-    // Inject content script if not already there
     try {
         await chrome.scripting.executeScript({
             target: {tabId: tab.id},
             files: ['js/content.js']
         });
 
-        chrome.tabs.sendMessage(tab.id, {action: 'scroll_and_capture'}, (response) => {
+        chrome.tabs.sendMessage(tab.id, {action: action}, (response) => {
             if (chrome.runtime.lastError) {
                 console.error(chrome.runtime.lastError);
                 document.getElementById('status').textContent = 'Error. Refresh page and try again.';
             } else {
-                window.close(); // Close popup
+                if (action !== 'capture_selection') {
+                    window.close();
+                }
             }
         });
     } catch (err) {
         console.error(err);
         document.getElementById('status').textContent = 'Failed to start capture.';
     }
-});
+}
 
-document.getElementById('goPremium').addEventListener('click', () => {
-    extpay.openPaymentPage();
-});
+document.getElementById('captureFullPage').addEventListener('click', () => handleCapture('scroll_and_capture'));
+document.getElementById('captureVisible').addEventListener('click', () => handleCapture('capture_visible_area'));
+document.getElementById('captureSelection').addEventListener('click', () => handleCapture('capture_selection'));
 
-document.getElementById('manageSubscription').addEventListener('click', () => {
-    extpay.openPaymentPage();
-});
+document.getElementById('goPremium').addEventListener('click', () => extpay.openPaymentPage());
+document.getElementById('manageSubscription').addEventListener('click', () => extpay.openPaymentPage());
 
-extpay.getUser().then(user => {
-    if (user.paid) {
-        document.getElementById('goPremium').classList.add('hidden');
-        document.getElementById('manageSubscription').classList.remove('hidden');
-    }
-});
+checkUser();
