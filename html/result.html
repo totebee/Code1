@@ -1,39 +1,88 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Kit Screenshot - Result</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
     <header>
-        <div class="logo">
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <span>Kit Screenshot</span>
+        <div class="header-left">
+            <div class="logo">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <span>Kit Screenshot</span>
+            </div>
+            <div class="divider"></div>
+            <div class="toolset">
+                <button id="tool-select" class="tool-btn active" title="Select Tool">🖱️</button>
+                <button id="tool-rect" class="tool-btn premium-feature" title="Rectangle (PRO)">⬜</button>
+                <button id="tool-arrow" class="tool-btn premium-feature" title="Arrow (PRO)">↗️</button>
+                <button id="tool-text" class="tool-btn premium-feature" title="Text (PRO)">T</button>
+                <button id="tool-blur" class="tool-btn premium-feature" title="Blur (PRO)">🌫️</button>
+                <div class="divider"></div>
+                <button id="undo-btn" class="tool-btn" title="Undo">↩️</button>
+                <button id="redo-btn" class="tool-btn" title="Redo">↪️</button>
+                <button id="crop-btn" class="tool-btn premium-feature" title="Crop (PRO)">✂️</button>
+            </div>
         </div>
-        <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+        <div class="header-right">
+            <div class="export-options">
+                <input type="text" id="filenameInput" placeholder="filename_{date}" class="input premium-input">
+                <select id="exportFormat" class="input">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG (PRO)</option>
+                    <option value="webp">WebP (PRO)</option>
+                    <option value="pdf">PDF (PRO)</option>
+                </select>
+                <button id="downloadBtn" class="btn primary-btn">Download</button>
+            </div>
+            <button id="goPremium" class="btn upgrade-btn">Upgrade to PRO</button>
         </div>
     </header>
+
     <main>
-        <div id="loading">
+        <div id="loading" class="overlay-msg">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
+
+        <div id="canvasWrapper">
+            <div id="canvasContainer">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
+
         <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+            <div id="cropArea">
+                <div class="crop-handle nw"></div>
+                <div class="crop-handle ne"></div>
+                <div class="crop-handle sw"></div>
+                <div class="crop-handle se"></div>
+            </div>
+            <div class="crop-toolbar">
+                <button id="confirmCrop" class="btn btn-sm">Apply</button>
+                <button id="cancelCrop" class="btn btn-sm btn-secondary">Cancel</button>
             </div>
         </div>
     </main>
+
+    <div id="premiumModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Unlock PRO Features</h2>
+            <ul>
+                <li>✨ Multi-page PDF Export</li>
+                <li>🛠️ Advanced Annotation Tools (Arrow, Text, Blur)</li>
+                <li>✂️ Custom Cropping</li>
+                <li>🖼️ JPG & WebP formats</li>
+                <li>🏷️ Smart Filenames</li>
+            </ul>
+            <button id="modalUpgradeBtn" class="btn upgrade-btn">Get PRO for $5/mo</button>
+            <button id="closeModal" class="btn btn-link">Maybe later</button>
+        </div>
+    </div>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
