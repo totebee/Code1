@@ -18,12 +18,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            crop: request.crop,
+            url: request.url,
+            title: request.title,
+            date: new Date().toISOString()
         };
         chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
     }
 
-    if (request.action === 'get_captures') {
+    if (request.action === 'get_captures' || request.action === 'get_page_data') {
         sendResponse(currentCaptures);
     }
 });

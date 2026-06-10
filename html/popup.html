@@ -7,18 +7,40 @@
 <body>
     <div class="container">
         <header>
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <h1>Kit Screenshot</h1>
+            <div class="logo-area">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <h1>Kit Screenshot</h1>
+            </div>
+            <div class="version">v1.0.0</div>
         </header>
         <div class="content">
-            <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
-                Capture Full Page
-            </button>
-            <div id="status" class="status-msg">Ready</div>
+            <div class="capture-options">
+                <button id="captureVisible" class="btn option-btn">
+                    <span class="icon">🖼️</span>
+                    <div class="text-group">
+                        <span class="title">Visible Area</span>
+                        <span class="desc">Capture what you see now</span>
+                    </div>
+                </button>
+                <button id="captureFullPage" class="btn option-btn">
+                    <span class="icon">📜</span>
+                    <div class="text-group">
+                        <span class="title">Full Page</span>
+                        <span class="desc">Capture the entire page</span>
+                    </div>
+                </button>
+                <button id="captureSelectedArea" class="btn option-btn premium">
+                    <span class="icon">✂️</span>
+                    <div class="text-group">
+                        <span class="title">Selected Area (PRO)</span>
+                        <span class="desc">Drag to select a portion</span>
+                    </div>
+                </button>
+            </div>
+            <div id="status" class="status-msg"></div>
         </div>
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
+            <button id="goPremium" class="btn upgrade-btn">Upgrade to PRO</button>
             <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
         </footer>
     </div>
