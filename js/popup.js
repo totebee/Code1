@@ -31,6 +31,40 @@ document.getElementById('captureFullPage').addEventListener('click', async () =>
     }
 });
 
+document.getElementById('captureArea').addEventListener('click', async () => {
+    const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+
+    if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
+        document.getElementById('status').textContent = 'Cannot capture internal pages.';
+        return;
+    }
+
+    try {
+        const user = await extpay.getUser();
+        if (!user.paid) {
+            extpay.openPaymentPage();
+            return;
+        }
+
+        await chrome.scripting.executeScript({
+            target: {tabId: tab.id},
+            files: ['js/content.js']
+        });
+
+        chrome.tabs.sendMessage(tab.id, {action: 'init_area_capture'}, (response) => {
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError);
+                document.getElementById('status').textContent = 'Error. Refresh page.';
+            } else {
+                window.close();
+            }
+        });
+    } catch (err) {
+        console.error(err);
+        document.getElementById('status').textContent = 'Failed to start capture.';
+    }
+});
+
 document.getElementById('goPremium').addEventListener('click', () => {
     extpay.openPaymentPage();
 });
