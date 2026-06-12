@@ -1,6 +1,19 @@
 const extpay = ExtPay('kit');
 
-document.getElementById('captureFullPage').addEventListener('click', async () => {
+async function ensureContentScriptInjected(tabId) {
+    try {
+        await chrome.scripting.executeScript({
+            target: {tabId: tabId},
+            files: ['js/content.js']
+        });
+        return true;
+    } catch (err) {
+        console.error('Infection failed:', err);
+        return false;
+    }
+}
+
+async function handleCapture(action) {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
 
     if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
@@ -8,28 +21,36 @@ document.getElementById('captureFullPage').addEventListener('click', async () =>
         return;
     }
 
+    const user = await extpay.getUser();
+    if (action === 'capture_selected_area' && !user.paid) {
+        extpay.openPaymentPage();
+        return;
+    }
+
     document.getElementById('status').textContent = 'Capturing...';
 
-    // Inject content script if not already there
-    try {
-        await chrome.scripting.executeScript({
-            target: {tabId: tab.id},
-            files: ['js/content.js']
-        });
-
-        chrome.tabs.sendMessage(tab.id, {action: 'scroll_and_capture'}, (response) => {
-            if (chrome.runtime.lastError) {
-                console.error(chrome.runtime.lastError);
-                document.getElementById('status').textContent = 'Error. Refresh page and try again.';
-            } else {
-                window.close(); // Close popup
-            }
-        });
-    } catch (err) {
-        console.error(err);
+    const injected = await ensureContentScriptInjected(tab.id);
+    if (!injected) {
         document.getElementById('status').textContent = 'Failed to start capture.';
+        return;
     }
-});
+
+    chrome.tabs.sendMessage(tab.id, {
+        action: action,
+        isPremium: user.paid
+    }, (response) => {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+            document.getElementById('status').textContent = 'Error. Refresh page and try again.';
+        } else {
+            window.close();
+        }
+    });
+}
+
+document.getElementById('captureFullPage').addEventListener('click', () => handleCapture('scroll_and_capture'));
+document.getElementById('captureVisible').addEventListener('click', () => handleCapture('capture_visible_area'));
+document.getElementById('captureArea').addEventListener('click', () => handleCapture('capture_selected_area'));
 
 document.getElementById('goPremium').addEventListener('click', () => {
     extpay.openPaymentPage();
