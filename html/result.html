@@ -1,36 +1,50 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
     <header>
         <div class="logo">
-            <img src="../assets/icon32.png" alt="Kit Logo">
+            <img src="../assets/icon48.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            <button id="downloadPng" class="btn">PNG</button>
+            <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+            <button id="downloadWebp" class="btn premium-btn">WebP (PRO)</button>
+            <button id="downloadPdf" class="btn btn-primary premium-btn">Download PDF (PRO)</button>
+            <button id="goPremium" class="btn upgrade-btn">✨ Go Premium</button>
         </div>
     </header>
     <main>
+        <div class="toolbar">
+            <button id="arrowBtn" class="tool-btn" title="Arrow (PRO)">↗️</button>
+            <button id="rectBtn" class="tool-btn" title="Rectangle (PRO)">⬜</button>
+            <button id="textBtn" class="tool-btn" title="Text (PRO)">T</button>
+            <button id="blurBtn" class="tool-btn" title="Blur (PRO)">💧</button>
+            <button id="undoBtn" title="Undo">↩️</button>
+            <button id="redoBtn" title="Redo">↪️</button>
+            <button id="cropBtn" title="Crop (PRO)">✂️</button>
+        </div>
+
         <div id="loading">
             <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+            <p>Creating your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn btn-primary">Confirm Crop</button>
+                <button id="cancelCrop" class="btn">Cancel</button>
             </div>
         </div>
     </main>
