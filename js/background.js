@@ -14,16 +14,32 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 
     if (request.action === 'show_result') {
-        currentCaptures = {
+        const pageData = {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            url: request.url,
+            title: request.title,
+            crop: request.crop
         };
-        chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
+        chrome.storage.local.set({ 'pageData': pageData }, () => {
+            chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
+        });
+    }
+
+    if (request.action === 'get_page_data') {
+        chrome.storage.local.get('pageData', (result) => {
+            sendResponse(result.pageData);
+        });
+        return true;
     }
 
     if (request.action === 'get_captures') {
-        sendResponse(currentCaptures);
+        // Fallback for old way or explicit request
+        chrome.storage.local.get('pageData', (result) => {
+            sendResponse(result.pageData);
+        });
+        return true;
     }
 });
