@@ -3,8 +3,6 @@ importScripts('ExtPay.js');
 const extpay = ExtPay('kit');
 extpay.startBackground();
 
-let currentCaptures = null;
-
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'capture_visible') {
         chrome.tabs.captureVisibleTab(null, {format: 'png'}, (dataUrl) => {
@@ -14,16 +12,26 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 
     if (request.action === 'show_result') {
-        currentCaptures = {
+        const pageData = {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            pageTitle: request.pageTitle,
+            pageUrl: request.pageUrl,
+            crop: request.crop
         };
-        chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
+
+        chrome.storage.local.set({ pageData: pageData }, () => {
+            chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
+        });
+        return false;
     }
 
-    if (request.action === 'get_captures') {
-        sendResponse(currentCaptures);
+    if (request.action === 'get_page_data') {
+        chrome.storage.local.get(['pageData'], (result) => {
+            sendResponse(result.pageData);
+        });
+        return true;
     }
 });
