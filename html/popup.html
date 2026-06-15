@@ -1,25 +1,51 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Kit Screenshot</title>
     <link rel="stylesheet" href="../css/popup.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <h1>Kit Screenshot</h1>
+            <div class="brand">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <h1>Kit Screenshot</h1>
+            </div>
+            <div id="proBadge" class="pro-badge hidden">PRO</div>
         </header>
-        <div class="content">
-            <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
-                Capture Full Page
+
+        <div class="capture-options">
+            <button id="captureVisible" class="capture-btn">
+                <span class="icon">🖼️</span>
+                <div class="btn-text">
+                    <span class="title">Visible Area</span>
+                    <span class="desc">Capture what you see</span>
+                </div>
             </button>
-            <div id="status" class="status-msg">Ready</div>
+
+            <button id="captureFullPage" class="capture-btn">
+                <span class="icon">📄</span>
+                <div class="btn-text">
+                    <span class="title">Full Page</span>
+                    <span class="desc">Capture entire website</span>
+                </div>
+            </button>
+
+            <button id="captureArea" class="capture-btn premium-feature">
+                <span class="icon">✂️</span>
+                <div class="btn-text">
+                    <span class="title">Select Area <span class="pro-label">(PRO)</span></span>
+                    <span class="desc">Drag to capture region</span>
+                </div>
+            </button>
         </div>
+
+        <div id="status" class="status-msg">Ready to capture</div>
+
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <button id="goPremium" class="footer-btn upgrade-btn">✨ Go Premium</button>
+            <button id="manageSubscription" class="footer-btn secondary-btn hidden">Manage Subscription</button>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>

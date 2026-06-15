@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <meta charset="UTF-8">
+    <title>Kit Screenshot - Editor</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
@@ -10,30 +11,72 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar" id="annotationToolbar">
+            <button class="tool-btn active" id="toolSelect" title="Select Tool">🖱️</button>
+            <button class="tool-btn premium-feature" id="toolRect" title="Rectangle (PRO)">⬜</button>
+            <button class="tool-btn premium-feature" id="toolArrow" title="Arrow (PRO)">↗️</button>
+            <button class="tool-btn premium-feature" id="toolText" title="Text (PRO)">T</button>
+            <button class="tool-btn premium-feature" id="toolBlur" title="Blur (PRO)">🌫️</button>
+            <div class="divider"></div>
+            <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↩️</button>
+            <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>↪️</button>
+        </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            <div class="filename-wrapper">
+                <input type="text" id="filenameInput" placeholder="Filename" class="input">
+                <button id="settingsBtn" class="settings-btn" title="Filename Settings">⚙️</button>
+            </div>
+            <div class="dropdown">
+                <button id="downloadBtn" class="btn primary-btn">Download ▾</button>
+                <div class="dropdown-content">
+                    <a href="#" id="downloadPng">PNG Image</a>
+                    <a href="#" id="downloadJpg" class="premium-feature">JPG Image (PRO)</a>
+                    <a href="#" id="downloadWebp" class="premium-feature">WebP Image (PRO)</a>
+                    <a href="#" id="downloadPdf" class="premium-feature">PDF Document (PRO)</a>
+                </div>
+            </div>
+            <button id="goPremium" class="btn upgrade-btn">✨ Go Premium</button>
         </div>
     </header>
+
     <main>
         <div id="loading">
             <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+            <p>Stitching your masterpiece...</p>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
+
+        <div id="editorContainer" class="hidden">
+            <div id="canvasWrapper">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Filename Settings <span class="pro-badge">PRO</span></h3>
+                <p>Customize your screenshot filenames using tags.</p>
+                <div class="tag-list">
+                    <code>{title}</code> <code>{url}</code> <code>{date}</code> <code>{time}</code>
+                </div>
+                <input type="text" id="filenameTemplate" placeholder="screenshot_{title}_{date}" class="input">
+                <div class="modal-actions">
+                    <button id="saveSettings" class="btn primary-btn">Save</button>
+                    <button id="closeSettings" class="btn secondary-btn">Close</button>
+                </div>
+            </div>
+        </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn primary-btn">Confirm Crop</button>
+                <button id="cancelCrop" class="btn secondary-btn">Cancel</button>
             </div>
         </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
