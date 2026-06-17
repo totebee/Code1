@@ -1,5 +1,15 @@
 const extpay = ExtPay('kit');
 let userPaid = false;
+let pageData = null;
+
+let resultCanvas, resultCtx;
+let annotationCanvas, annotationCtx;
+let currentTool = 'select';
+let isDrawing = false;
+let startX, startY;
+let annotations = [];
+let redoStack = [];
+let currentColor = '#ff0000';
 
 async function checkUser() {
     try {
@@ -7,15 +17,14 @@ async function checkUser() {
         userPaid = user.paid;
         if (userPaid) {
             document.getElementById('goPremium').classList.add('hidden');
-            document.querySelectorAll('.premium-btn').forEach(btn => {
-                btn.textContent = btn.textContent.replace('(PRO)', '').trim();
-                btn.style.borderColor = '#10b981';
-                btn.style.color = '#10b981';
+            document.getElementById('annotationToolbar').classList.remove('hidden');
+            document.querySelectorAll('.premium-item').forEach(el => {
+                el.textContent = el.textContent.replace('(PRO)', '').trim();
+                el.classList.remove('premium-item');
+                el.classList.add('paid');
             });
-            document.querySelectorAll('.premium-input').forEach(input => {
-                input.placeholder = input.placeholder.replace('(PRO)', '').trim();
-                input.style.borderColor = '#10b981';
-            });
+            const filenameInput = document.getElementById('filenameInput');
+            filenameInput.placeholder = 'Custom filename...';
         }
     } catch (e) {
         console.error('Error checking user status', e);
@@ -27,46 +36,308 @@ async function init() {
 
     chrome.runtime.sendMessage({action: 'get_captures'}, async (response) => {
         if (!response) {
-            document.getElementById('loading').innerHTML = '<p>No screenshot data found. Please try again.</p>';
-            return;
+            // Try storage as fallback
+            const data = await chrome.storage.local.get('pageData');
+            if (data.pageData) {
+                pageData = data.pageData;
+            } else {
+                document.getElementById('loading').innerHTML = '<p>No screenshot data found. Please try again.</p>';
+                return;
+            }
+        } else {
+            pageData = response;
         }
 
-        const {captures, totalWidth, totalHeight, devicePixelRatio} = response;
-        const canvas = document.getElementById('resultCanvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = totalWidth * devicePixelRatio;
-        canvas.height = totalHeight * devicePixelRatio;
-
-        for (const capture of captures) {
-            await new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    ctx.drawImage(img, capture.x * devicePixelRatio, capture.y * devicePixelRatio);
-                    resolve();
-                };
-                img.src = capture.dataUrl;
-            });
-        }
-
-        document.getElementById('loading').classList.add('hidden');
-        document.getElementById('canvasContainer').classList.remove('hidden');
+        renderScreenshots();
     });
+}
+
+async function renderScreenshots() {
+    const {captures, totalWidth, totalHeight, devicePixelRatio, crop} = pageData;
+
+    resultCanvas = document.getElementById('resultCanvas');
+    resultCtx = resultCanvas.getContext('2d', {willReadFrequently: true});
+
+    let finalWidth = totalWidth;
+    let finalHeight = totalHeight;
+
+    if (crop) {
+        finalWidth = crop.width;
+        finalHeight = crop.height;
+    }
+
+    resultCanvas.width = finalWidth * devicePixelRatio;
+    resultCanvas.height = finalHeight * devicePixelRatio;
+
+    // Load all images first
+    const loadPromises = captures.map(cap => {
+        return new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve({img, cap});
+            img.src = cap.dataUrl;
+        });
+    });
+
+    const loadedImages = await Promise.all(loadPromises);
+
+    for (const {img, cap} of loadedImages) {
+        let dx = cap.x * devicePixelRatio;
+        let dy = cap.y * devicePixelRatio;
+
+        if (crop) {
+            dx -= crop.x * devicePixelRatio;
+            dy -= crop.y * devicePixelRatio;
+        }
+
+        resultCtx.drawImage(img, dx, dy);
+    }
+
+    setupAnnotationCanvas();
+
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('canvasWrapper').classList.remove('hidden');
+}
+
+function setupAnnotationCanvas() {
+    annotationCanvas = document.getElementById('annotationCanvas');
+    annotationCtx = annotationCanvas.getContext('2d');
+
+    annotationCanvas.width = resultCanvas.width;
+    annotationCanvas.height = resultCanvas.height;
+
+    annotationCanvas.addEventListener('mousedown', startAnnotating);
+    annotationCanvas.addEventListener('mousemove', drawAnnotation);
+    annotationCanvas.addEventListener('mouseup', stopAnnotating);
+}
+
+function startAnnotating(e) {
+    if (currentTool === 'select') return;
+    isDrawing = true;
+    const rect = annotationCanvas.getBoundingClientRect();
+    const scaleX = annotationCanvas.width / rect.width;
+    const scaleY = annotationCanvas.height / rect.height;
+
+    startX = (e.clientX - rect.left) * scaleX;
+    startY = (e.clientY - rect.top) * scaleY;
+}
+
+function drawAnnotation(e) {
+    if (!isDrawing) return;
+
+    const rect = annotationCanvas.getBoundingClientRect();
+    const scaleX = annotationCanvas.width / rect.width;
+    const scaleY = annotationCanvas.height / rect.height;
+    const curX = (e.clientX - rect.left) * scaleX;
+    const curY = (e.clientY - rect.top) * scaleY;
+
+    redrawAll();
+
+    annotationCtx.strokeStyle = currentColor;
+    annotationCtx.fillStyle = currentColor;
+    annotationCtx.lineWidth = 5 * (pageData.devicePixelRatio || 1);
+
+    if (currentTool === 'rectangle') {
+        annotationCtx.strokeRect(startX, startY, curX - startX, curY - startY);
+    } else if (currentTool === 'arrow') {
+        drawArrow(annotationCtx, startX, startY, curX, curY);
+    } else if (currentTool === 'blur') {
+        annotationCtx.strokeStyle = 'rgba(255,255,255,0.5)';
+        annotationCtx.setLineDash([5, 5]);
+        annotationCtx.strokeRect(startX, startY, curX - startX, curY - startY);
+        annotationCtx.setLineDash([]);
+    }
+}
+
+function stopAnnotating(e) {
+    if (!isDrawing) return;
+    isDrawing = false;
+
+    const rect = annotationCanvas.getBoundingClientRect();
+    const scaleX = annotationCanvas.width / rect.width;
+    const scaleY = annotationCanvas.height / rect.height;
+    const endX = (e.clientX - rect.left) * scaleX;
+    const endY = (e.clientY - rect.top) * scaleY;
+
+    const annotation = {
+        tool: currentTool,
+        x1: startX,
+        y1: startY,
+        x2: endX,
+        y2: endY,
+        color: currentColor
+    };
+
+    if (currentTool === 'text') {
+        const text = prompt('Enter text:');
+        if (text) {
+            annotation.text = text;
+            addAnnotation(annotation);
+        }
+    } else if (currentTool === 'blur') {
+        // Capture original image data for undo
+        const bx = Math.min(startX, endX);
+        const by = Math.min(startY, endY);
+        const bw = Math.abs(endX - startX);
+        const bh = Math.abs(endY - startY);
+        if (bw > 5 && bh > 5) {
+            annotation.originalData = resultCtx.getImageData(bx, by, bw, bh);
+            applyBlur(bx, by, bw, bh);
+            addAnnotation(annotation);
+        }
+    } else if (Math.abs(endX - startX) > 5 || Math.abs(endY - startY) > 5) {
+        addAnnotation(annotation);
+    }
+
+    redrawAll();
+}
+
+function addAnnotation(ann) {
+    annotations.push(ann);
+    redoStack = [];
+}
+
+function redrawAll() {
+    annotationCtx.clearRect(0, 0, annotationCanvas.width, annotationCanvas.height);
+
+    annotations.forEach(ann => {
+        annotationCtx.strokeStyle = ann.color;
+        annotationCtx.fillStyle = ann.color;
+        annotationCtx.lineWidth = 5 * (pageData.devicePixelRatio || 1);
+
+        if (ann.tool === 'rectangle') {
+            annotationCtx.strokeRect(ann.x1, ann.y1, ann.x2 - ann.x1, ann.y2 - ann.y1);
+        } else if (ann.tool === 'arrow') {
+            drawArrow(annotationCtx, ann.x1, ann.y1, ann.x2, ann.y2);
+        } else if (ann.tool === 'text') {
+            annotationCtx.font = `${24 * (pageData.devicePixelRatio || 1)}px sans-serif`;
+            annotationCtx.fillText(ann.text, ann.x1, ann.y1);
+        }
+    });
+}
+
+function applyBlur(x, y, w, h) {
+    const imageData = resultCtx.getImageData(x, y, w, h);
+    const pixels = imageData.data;
+    const size = 10;
+
+    for (let i = 0; i < h; i += size) {
+        for (let j = 0; j < w; j += size) {
+            const r = pixels[(i * w + j) * 4];
+            const g = pixels[(i * w + j) * 4 + 1];
+            const b = pixels[(i * w + j) * 4 + 2];
+
+            for (let k = 0; k < size && i + k < h; k++) {
+                for (let l = 0; l < size && j + l < w; l++) {
+                    const idx = ((i + k) * w + (j + l)) * 4;
+                    pixels[idx] = r;
+                    pixels[idx + 1] = g;
+                    pixels[idx + 2] = b;
+                }
+            }
+        }
+    }
+    resultCtx.putImageData(imageData, x, y);
+}
+
+function drawArrow(ctx, fromx, fromy, tox, toy) {
+    const headlen = 20 * (pageData.devicePixelRatio || 1);
+    const dx = tox - fromx;
+    const dy = toy - fromy;
+    const angle = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(fromx, fromy);
+    ctx.lineTo(tox, toy);
+    ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.moveTo(tox, toy);
+    ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.stroke();
+}
+
+document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelector('.tool-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        currentTool = btn.dataset.tool;
+    });
+});
+
+document.getElementById('strokeColor').addEventListener('input', (e) => {
+    currentColor = e.target.value;
+});
+
+document.getElementById('undoBtn').addEventListener('click', () => {
+    if (annotations.length === 0) return;
+    const last = annotations.pop();
+    if (last.tool === 'blur' && last.originalData) {
+        resultCtx.putImageData(last.originalData, Math.min(last.x1, last.x2), Math.min(last.y1, last.y2));
+    }
+    redoStack.push(last);
+    redrawAll();
+});
+
+document.getElementById('redoBtn').addEventListener('click', () => {
+    if (redoStack.length === 0) return;
+    const last = redoStack.pop();
+    if (last.tool === 'blur') {
+        applyBlur(Math.min(last.x1, last.x2), Math.min(last.y1, last.y2), Math.abs(last.x2 - last.x1), Math.abs(last.y2 - last.y1));
+    }
+    annotations.push(last);
+    redrawAll();
+});
+
+function getStitchedCanvas() {
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = resultCanvas.width;
+    finalCanvas.height = resultCanvas.height;
+    const fCtx = finalCanvas.getContext('2d');
+    fCtx.drawImage(resultCanvas, 0, 0);
+    fCtx.drawImage(annotationCanvas, 0, 0);
+    return finalCanvas;
+}
+
+function sanitizeFilename(name) {
+    return name.replace(/[<>:"/\\|?*]/g, '_');
 }
 
 function getFilename(extension) {
     const input = document.getElementById('filenameInput');
-    if (userPaid && input.value) {
-        return input.value.endsWith('.' + extension) ? input.value : input.value + '.' + extension;
+    let name = input.value || 'screenshot_{title}_{date}';
+
+    if (userPaid) {
+        name = name.replace(/{title}/g, pageData.title || 'page')
+                   .replace(/{url}/g, pageData.url ? new URL(pageData.url).hostname : 'url')
+                   .replace(/{date}/g, new Date().toISOString().split('T')[0]);
+    } else {
+        name = `screenshot_${new Date().getTime()}`;
     }
-    return `screenshot_${new Date().getTime()}.${extension}`;
+
+    name = sanitizeFilename(name);
+    return name.endsWith('.' + extension) ? name : name + '.' + extension;
 }
 
 document.getElementById('downloadPng').addEventListener('click', () => {
-    const canvas = document.getElementById('resultCanvas');
+    const canvas = getStitchedCanvas();
     const link = document.createElement('a');
     link.download = getFilename('png');
     link.href = canvas.toDataURL('image/png');
+    link.click();
+});
+
+document.getElementById('downloadJpg').addEventListener('click', () => {
+    if (!userPaid) { extpay.openPaymentPage(); return; }
+    const canvas = getStitchedCanvas();
+    const link = document.createElement('a');
+    link.download = getFilename('jpg');
+    link.href = canvas.toDataURL('image/jpeg', 0.9);
+    link.click();
+});
+
+document.getElementById('downloadWebp').addEventListener('click', () => {
+    if (!userPaid) { extpay.openPaymentPage(); return; }
+    const canvas = getStitchedCanvas();
+    const link = document.createElement('a');
+    link.download = getFilename('webp');
+    link.href = canvas.toDataURL('image/webp', 0.9);
     link.click();
 });
 
@@ -77,26 +348,38 @@ document.getElementById('downloadPdf').addEventListener('click', async () => {
     }
 
     const { jsPDF } = window.jspdf;
-    const canvas = document.getElementById('resultCanvas');
-    const imgData = canvas.toDataURL('image/jpeg', 0.8);
+    const canvas = getStitchedCanvas();
 
-    // Calculate PDF dimensions
-    const imgWidth = 210; // A4 width in mm
-    const pageHeight = 297; // A4 height in mm
+    const imgWidth = 210; // A4 mm
+    const pageHeight = 297; // A4 mm
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
     const doc = new jsPDF('p', 'mm', 'a4');
-    let heightLeft = imgHeight;
-    let position = 0;
 
-    doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
+    // Split into multiple pages if too tall
+    const maxPageCanvasHeight = 1500 * (pageData.devicePixelRatio || 1);
 
-    while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        doc.addPage();
-        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+    if (canvas.height > maxPageCanvasHeight) {
+        let yOffset = 0;
+        while (yOffset < canvas.height) {
+            const pageCanvas = document.createElement('canvas');
+            const pHeight = Math.min(maxPageCanvasHeight, canvas.height - yOffset);
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = pHeight;
+            const pCtx = pageCanvas.getContext('2d');
+            pCtx.drawImage(canvas, 0, yOffset, canvas.width, pHeight, 0, 0, canvas.width, pHeight);
+
+            const pImgData = pageCanvas.toDataURL('image/jpeg', 0.8);
+            const pImgHeight = (pHeight * imgWidth) / canvas.width;
+
+            if (yOffset > 0) doc.addPage();
+            doc.addImage(pImgData, 'JPEG', 0, 0, imgWidth, pImgHeight);
+
+            yOffset += maxPageCanvasHeight;
+        }
+    } else {
+        const imgData = canvas.toDataURL('image/jpeg', 0.8);
+        doc.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
     }
 
     doc.save(getFilename('pdf'));
@@ -105,84 +388,5 @@ document.getElementById('downloadPdf').addEventListener('click', async () => {
 document.getElementById('goPremium').addEventListener('click', () => {
     extpay.openPaymentPage();
 });
-
-// Basic Crop Logic
-let isCropping = false;
-let startX, startY, endX, endY;
-
-document.getElementById('cropBtn').addEventListener('click', () => {
-    if (!userPaid) {
-        extpay.openPaymentPage();
-        return;
-    }
-    isCropping = true;
-    document.getElementById('cropOverlay').classList.remove('hidden');
-});
-
-const cropOverlay = document.getElementById('cropOverlay');
-const cropArea = document.getElementById('cropArea');
-
-cropOverlay.addEventListener('mousedown', (e) => {
-    if (!isCropping) return;
-    startX = e.clientX;
-    startY = e.clientY;
-    cropArea.style.left = startX + 'px';
-    cropArea.style.top = startY + 'px';
-    cropArea.style.width = '0px';
-    cropArea.style.height = '0px';
-    cropArea.classList.remove('hidden');
-});
-
-cropOverlay.addEventListener('mousemove', (e) => {
-    if (!isCropping || e.buttons !== 1) return;
-    endX = e.clientX;
-    endY = e.clientY;
-
-    const width = Math.abs(endX - startX);
-    const height = Math.abs(endY - startY);
-    const left = Math.min(startX, endX);
-    const top = Math.min(startY, endY);
-
-    cropArea.style.width = width + 'px';
-    cropArea.style.height = height + 'px';
-    cropArea.style.left = left + 'px';
-    cropArea.style.top = top + 'px';
-});
-
-document.getElementById('confirmCrop').addEventListener('click', () => {
-    const canvas = document.getElementById('resultCanvas');
-    const rect = canvas.getBoundingClientRect();
-
-    // Translate screen coordinates to canvas coordinates
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-
-    const cropX = (Math.min(startX, endX) - rect.left) * scaleX;
-    const cropY = (Math.min(startY, endY) - rect.top) * scaleY;
-    const cropW = Math.abs(endX - startX) * scaleX;
-    const cropH = Math.abs(endY - startY) * scaleY;
-
-    const newCanvas = document.createElement('canvas');
-    newCanvas.width = cropW;
-    newCanvas.height = cropH;
-    const newCtx = newCanvas.getContext('2d');
-
-    newCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-    canvas.width = cropW;
-    canvas.height = cropH;
-    canvas.getContext('2d').drawImage(newCanvas, 0, 0);
-
-    cancelCrop();
-});
-
-document.getElementById('cancelCrop').addEventListener('click', cancelCrop);
-
-function cancelCrop() {
-    isCropping = false;
-    document.getElementById('cropOverlay').classList.add('hidden');
-    cropArea.style.width = '0px';
-    cropArea.style.height = '0px';
-}
 
 init();
