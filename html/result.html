@@ -1,39 +1,58 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <meta charset="UTF-8">
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
-    <header>
-        <div class="logo">
+    <header class="top-bar">
+        <div class="brand">
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
-        <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
-        </div>
-    </header>
-    <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
-        </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
-        <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="toolSelect" class="tool-btn active" title="Select/Move">🖱️</button>
+                <button id="toolRect" class="tool-btn" title="Rectangle">⬜</button>
+                <button id="toolArrow" class="tool-btn" title="Arrow">🏹</button>
+                <button id="toolText" class="tool-btn" title="Text">T</button>
+                <button id="toolBlur" class="tool-btn premium-only" title="Blur Sensitive Info">🌫️</button>
+                <div class="divider"></div>
+                <button id="undoBtn" class="tool-btn" title="Undo">↩️</button>
+                <button id="redoBtn" class="tool-btn" title="Redo">↪️</button>
             </div>
         </div>
+
+        <div class="export-actions">
+            <div class="filename-wrapper">
+                <input type="text" id="filenameInput" placeholder="Filename (tags: {title}, {url}, {date})" class="input">
+            </div>
+            <div class="dropdown">
+                <button class="btn primary-btn dropdown-toggle">Download ↓</button>
+                <div class="dropdown-content">
+                    <button id="downloadPng">PNG Image</button>
+                    <button id="downloadJpg" class="premium-only">JPG Image (PRO)</button>
+                    <button id="downloadPdf" class="premium-only">PDF Document (PRO)</button>
+                </div>
+            </div>
+            <button id="goPremium" class="btn upgrade-btn hidden">Go Premium</button>
+        </div>
+    </header>
+
+    <main class="editor-container">
+        <div id="loading" class="overlay">
+            <div class="spinner"></div>
+            <p>Processing your screenshot...</p>
+        </div>
+
+        <div id="canvasWrapper">
+            <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
+        </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
