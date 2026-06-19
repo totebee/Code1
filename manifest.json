@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Kit Screenshot - Full Page Capture",
   "version": "1.0.0",
-  "description": "Capture full page screenshots easily. Export to PNG or PDF. Professional tools for your browser.",
+  "description": "Professional full page screenshot tool. Capture, annotate, and export to PNG, JPG, WebP or PDF. includes area capture and sticky element handling.",
   "permissions": [
     "storage",
     "activeTab",

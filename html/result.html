@@ -12,19 +12,33 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <button id="downloadPng" class="btn">PNG</button>
+            <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+            <button id="downloadWebp" class="btn premium-btn">WebP (PRO)</button>
+            <button id="downloadPdf" class="btn premium-btn">PDF (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
+    <div class="toolbar">
+        <button id="rectBtn" class="tool-btn premium-btn" title="Rectangle (PRO)">⬜</button>
+        <button id="arrowBtn" class="tool-btn premium-btn" title="Arrow (PRO)">↗️</button>
+        <button id="textBtn" class="tool-btn premium-btn" title="Text (PRO)">T</button>
+        <button id="blurBtn" class="tool-btn premium-btn" title="Blur (PRO)">🌫️</button>
+        <button id="cropBtn" class="tool-btn premium-btn" title="Crop (PRO)">✂️</button>
+        <div class="divider"></div>
+        <button id="undoBtn" class="tool-btn" title="Undo">↩️</button>
+        <button id="redoBtn" class="tool-btn" title="Redo">↪️</button>
+    </div>
     <main>
         <div id="loading">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
         <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
+            <div id="canvasWrapper">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
