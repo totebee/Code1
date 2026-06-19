@@ -1,6 +1,6 @@
 const extpay = ExtPay('kit');
 
-document.getElementById('captureFullPage').addEventListener('click', async () => {
+async function handleCapture(action) {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
 
     if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
@@ -8,28 +8,39 @@ document.getElementById('captureFullPage').addEventListener('click', async () =>
         return;
     }
 
+    const user = await extpay.getUser();
+    if (action === 'capture_area' && !user.paid) {
+        extpay.openPaymentPage();
+        return;
+    }
+
     document.getElementById('status').textContent = 'Capturing...';
 
-    // Inject content script if not already there
     try {
         await chrome.scripting.executeScript({
             target: {tabId: tab.id},
             files: ['js/content.js']
         });
 
-        chrome.tabs.sendMessage(tab.id, {action: 'scroll_and_capture'}, (response) => {
+        chrome.tabs.sendMessage(tab.id, {
+            action: action === 'capture_area' ? 'start_area_selection' : 'scroll_and_capture',
+            isPremium: user.paid
+        }, (response) => {
             if (chrome.runtime.lastError) {
                 console.error(chrome.runtime.lastError);
                 document.getElementById('status').textContent = 'Error. Refresh page and try again.';
             } else {
-                window.close(); // Close popup
+                window.close();
             }
         });
     } catch (err) {
         console.error(err);
         document.getElementById('status').textContent = 'Failed to start capture.';
     }
-});
+}
+
+document.getElementById('captureFullPage').addEventListener('click', () => handleCapture('scroll_and_capture'));
+document.getElementById('captureArea').addEventListener('click', () => handleCapture('capture_area'));
 
 document.getElementById('goPremium').addEventListener('click', () => {
     extpay.openPaymentPage();
@@ -43,5 +54,7 @@ extpay.getUser().then(user => {
     if (user.paid) {
         document.getElementById('goPremium').classList.add('hidden');
         document.getElementById('manageSubscription').classList.remove('hidden');
+        const captureAreaBtn = document.getElementById('captureArea');
+        captureAreaBtn.innerHTML = captureAreaBtn.innerHTML.replace('(PRO)', '').trim();
     }
 });
