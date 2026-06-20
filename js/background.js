@@ -18,8 +18,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            title: request.title,
+            url: request.url,
+            crop: request.crop
         };
+
+        saveToHistory({
+            title: request.title,
+            url: request.url,
+            date: new Date().toISOString()
+        });
+
         chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
     }
 
@@ -27,3 +37,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse(currentCaptures);
     }
 });
+
+function saveToHistory(item) {
+    chrome.storage.local.get(['history'], (result) => {
+        let history = result.history || [];
+        history.unshift(item);
+        if (history.length > 10) history = history.slice(0, 10);
+        chrome.storage.local.set({history: history});
+    });
+}
