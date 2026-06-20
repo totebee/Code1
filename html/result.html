@@ -12,12 +12,25 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <button id="downloadPng" class="btn">PNG</button>
+            <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+            <button id="downloadWebp" class="btn premium-btn">WebP (PRO)</button>
+            <button id="downloadPdf" class="btn premium-btn">PDF (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
+    <div id="toolbar" class="toolbar hidden">
+        <button id="toolArrow" class="tool-btn" title="Arrow (PRO)">↗️</button>
+        <button id="toolRect" class="tool-btn" title="Rectangle (PRO)">⬜</button>
+        <button id="toolCircle" class="tool-btn" title="Circle (PRO)">⭕</button>
+        <button id="toolText" class="tool-btn" title="Text (PRO)">T</button>
+        <button id="toolBlur" class="tool-btn" title="Blur (PRO)">🌫️</button>
+        <div class="separator"></div>
+        <button id="undoBtn" class="tool-btn" title="Undo">↩️</button>
+        <button id="redoBtn" class="tool-btn" title="Redo">↪️</button>
+        <div class="separator"></div>
+        <button id="cropBtn" class="tool-btn" title="Crop (PRO)">✂️</button>
+    </div>
     <main>
         <div id="loading">
             <div class="spinner"></div>
@@ -25,6 +38,7 @@
         </div>
         <div id="canvasContainer">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
