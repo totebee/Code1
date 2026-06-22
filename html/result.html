@@ -1,39 +1,71 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <title>Kit Screenshot - Edit & Export</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
     <header>
         <div class="logo">
-            <img src="../assets/icon32.png" alt="Kit Logo">
+            <img src="../assets/icon128.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
-            <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            <input type="text" id="filenameInput" placeholder="Filename Tag: {title} {date}" class="input">
+
+            <select id="formatSelect" class="input">
+                <option value="png">PNG Image</option>
+                <option value="jpg">JPG Image (PRO)</option>
+                <option value="webp">WebP Image (PRO)</option>
+                <option value="pdf">PDF Document (PRO)</option>
+            </select>
+
+            <button id="downloadBtn" class="btn btn-primary">Download</button>
+            <button id="goPremium" class="btn btn-primary">Upgrade to Pro</button>
         </div>
     </header>
+
     <main>
+        <div class="toolbar">
+            <div class="annotation-bar">
+                <button id="toolCursor" class="btn active" title="Select">🖱️</button>
+                <button id="toolArrow" class="btn" title="Arrow (PRO)">↗️ <span class="pro-tag">PRO</span></button>
+                <button id="toolRect" class="btn" title="Rectangle (PRO)">⬜ <span class="pro-tag">PRO</span></button>
+                <button id="toolText" class="btn" title="Text (PRO)">T <span class="pro-tag">PRO</span></button>
+                <button id="toolBlur" class="btn" title="Blur (PRO)">🌫️ <span class="pro-tag">PRO</span></button>
+            </div>
+            <div class="edit-bar">
+                <button id="cropBtn" class="btn" title="Crop (PRO)">✂️ Crop <span class="pro-tag">PRO</span></button>
+                <button id="undoBtn" class="btn" title="Undo (PRO)">↩️</button>
+                <button id="redoBtn" class="btn" title="Redo (PRO)">↪️</button>
+            </div>
+        </div>
+
         <div id="loading">
             <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+            <p>Processing your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <!-- Overlay canvas for annotations -->
+            <canvas id="annotationCanvas" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
         </div>
+
+        <div id="historyContainer" class="hidden">
+            <h3>Recent Captures</h3>
+            <div id="historyList"></div>
+        </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn btn-primary">Confirm Crop</button>
+                <button id="cancelCrop" class="btn">Cancel</button>
             </div>
         </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
