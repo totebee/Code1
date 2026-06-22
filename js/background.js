@@ -18,8 +18,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             captures: request.captures,
             totalWidth: request.totalWidth,
             totalHeight: request.totalHeight,
-            devicePixelRatio: request.devicePixelRatio
+            devicePixelRatio: request.devicePixelRatio,
+            crop: request.crop,
+            title: sender.tab.title,
+            url: sender.tab.url,
+            timestamp: Date.now()
         };
+
+        saveToHistory(currentCaptures);
+
         chrome.tabs.create({url: chrome.runtime.getURL('html/result.html')});
     }
 
@@ -27,3 +34,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse(currentCaptures);
     }
 });
+
+async function saveToHistory(captureData) {
+    const { history } = await chrome.storage.local.get({ history: [] });
+    // Don't store the actual images in history to save space, just metadata
+    const metadata = {
+        title: captureData.title,
+        url: captureData.url,
+        timestamp: captureData.timestamp
+    };
+
+    const newHistory = [metadata, ...history].slice(0, 10);
+    await chrome.storage.local.set({ history: newHistory });
+}
