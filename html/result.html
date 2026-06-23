@@ -12,19 +12,32 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
+            <div class="tools-group premium-only">
+                <button id="toolText" class="btn tool-btn" title="Add Text">T</button>
+                <button id="toolRect" class="btn tool-btn" title="Draw Rectangle">▢</button>
+                <button id="toolArrow" class="btn tool-btn" title="Draw Arrow">↗</button>
+                <button id="toolBlur" class="btn tool-btn" title="Blur Area">🌫️</button>
+                <button id="undoBtn" class="btn tool-btn" title="Undo">⟲</button>
+            </div>
+            <button id="downloadPng" class="btn">PNG</button>
+            <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+            <button id="downloadPdf" class="btn premium-btn">PDF (PRO)</button>
             <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
+        <aside id="historySidebar" class="premium-only">
+            <h3>Recent Captures</h3>
+            <ul id="historyList"></ul>
+        </aside>
         <div id="loading">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
