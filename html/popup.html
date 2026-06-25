@@ -12,14 +12,22 @@
         </header>
         <div class="content">
             <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
+                <span class="icon">📄</span>
                 Capture Full Page
+            </button>
+            <button id="captureArea" class="btn pro-btn">
+                <span class="icon">✂️</span>
+                Capture Selected Area
+            </button>
+            <button id="viewHistory" class="btn secondary-btn">
+                <span class="icon">🕒</span>
+                View History
             </button>
             <div id="status" class="status-msg">Ready</div>
         </div>
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <div id="goPremium" class="upgrade-link">Go Premium / Upgrade</div>
+            <button id="manageSubscription" class="btn secondary-btn hidden">Manage Subscription</button>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>

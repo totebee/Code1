@@ -11,21 +11,48 @@
             <span>Kit Screenshot</span>
         </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
+            <div class="filename-container">
+                <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
+            </div>
+            <button id="downloadPng" class="btn primary-btn">Download PNG</button>
             <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
+    <div class="toolbar">
+        <div class="tool-group">
+            <button id="cropBtn" class="tool-btn premium-btn" title="Crop (PRO)">✂️</button>
+            <div class="separator"></div>
+            <button id="toolArrow" class="tool-btn premium-btn" title="Arrow (PRO)">↗️</button>
+            <button id="toolRect" class="tool-btn premium-btn" title="Rectangle (PRO)">⬜</button>
+            <button id="toolText" class="tool-btn premium-btn" title="Text (PRO)">T</button>
+            <button id="toolBlur" class="tool-btn premium-btn" title="Blur (PRO)">🌫️</button>
+            <div class="separator"></div>
+            <input type="color" id="toolColor" value="#ff0000" class="premium-input" title="Color (PRO)">
+        </div>
+        <div class="tool-group">
+            <button id="undoBtn" class="tool-btn premium-btn" title="Undo (PRO)">↩️</button>
+            <button id="redoBtn" class="tool-btn premium-btn" title="Redo (PRO)">↪️</button>
+        </div>
+    </div>
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+        <aside id="historySidebar">
+            <h3>History</h3>
+            <div id="historyList">
+                <p class="empty-msg">No history yet</p>
+            </div>
+        </aside>
+        <div id="contentArea">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Stitching your screenshot...</p>
+            </div>
+            <div id="canvasContainer" class="hidden">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
