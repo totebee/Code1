@@ -45,7 +45,8 @@
     {
       "resources": [
         "js/jspdf.umd.min.js",
-        "html/result.html"
+        "html/result.html",
+        "assets/*"
       ],
       "matches": [
         "<all_urls>"
