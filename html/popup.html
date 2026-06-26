@@ -7,19 +7,35 @@
 <body>
     <div class="container">
         <header>
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <h1>Kit Screenshot</h1>
+            <div class="brand">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <h1>Kit Screenshot</h1>
+            </div>
+            <button id="goPremium" class="btn premium-badge">Upgrade</button>
         </header>
-        <div class="content">
-            <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
-                Capture Full Page
+
+        <div class="main-actions">
+            <button id="captureFullPage" class="btn action-btn primary">
+                <span class="icon">📄</span> Full Page
             </button>
-            <div id="status" class="status-msg">Ready</div>
+            <button id="captureVisible" class="btn action-btn">
+                <span class="icon">🖼️</span> Visible Area
+            </button>
+            <button id="captureSelection" class="btn action-btn premium-feature">
+                <span class="icon">✂️</span> Selected Area (PRO)
+            </button>
         </div>
+
+        <div class="history-section">
+            <h3>Recent Captures</h3>
+            <ul id="historyList">
+                <li class="empty-msg">No captures yet</li>
+            </ul>
+        </div>
+
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <div id="status" class="status-msg">Ready</div>
+            <button id="manageSubscription" class="link-btn hidden">Manage Subscription</button>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>
