@@ -10,12 +10,55 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 2rem;
+    padding: 0.75rem 2rem;
     background-color: white;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     position: sticky;
     top: 0;
     z-index: 100;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background-color: #f9fafb;
+    border-bottom: 1px solid #d1d5db;
+    position: sticky;
+    top: 60px;
+    z-index: 99;
+}
+
+.tool-btn {
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    background: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.tool-btn:hover {
+    background-color: #e5e7eb;
+}
+
+.tool-btn.active {
+    background-color: #dbeafe;
+    border-color: #2563eb;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background-color: #d1d5db;
+    margin: 0 0.5rem;
 }
 
 .logo {
@@ -101,11 +144,22 @@ main {
     overflow: auto;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     background-color: white;
+    position: relative;
 }
 
 canvas {
     display: block;
-    max-width: 100%;
+}
+
+#annotationCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.is-annotating #annotationCanvas {
+    pointer-events: auto;
 }
 
 #loading {

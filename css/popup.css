@@ -49,12 +49,31 @@ header h1 {
 }
 
 .primary-btn {
-    background-color: #4f46e5;
+    background-color: #2563eb;
     color: white;
 }
 
 .primary-btn:hover {
-    background-color: #4338ca;
+    background-color: #1d4ed8;
+}
+
+.premium-only {
+    border: 1px solid #2563eb;
+    background-color: white;
+    color: #2563eb;
+}
+
+.premium-only:hover {
+    background-color: #eff6ff;
+}
+
+.paid .premium-only {
+    background-color: #2563eb;
+    color: white;
+}
+
+.paid .premium-only:hover {
+    background-color: #1d4ed8;
 }
 
 .secondary-btn {
@@ -76,8 +95,56 @@ header h1 {
 footer {
     border-top: 1px solid #e5e7eb;
     padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.history-container {
+    margin-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 0.5rem;
+}
+
+.history-container h3 {
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+    color: #374151;
+}
+
+#historyList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+}
+
+.history-item:hover {
+    background-color: #f9fafb;
+}
+
+.history-item .title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+.history-item .date {
+    color: #9ca3af;
 }
 
 .hidden {
-    display: none;
+    display: none !important;
 }
