@@ -12,19 +12,34 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
+            <select id="exportFormat" class="input premium-input">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPG (PRO)</option>
+                <option value="webp">WebP (PRO)</option>
+            </select>
+            <button id="downloadBtn" class="btn">Download</button>
             <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
+    <div class="toolbar premium-only-ui hidden" id="annotationToolbar">
+        <button class="tool-btn active" id="toolSelect" title="Select">🖱️</button>
+        <button class="tool-btn" id="toolText" title="Text">T</button>
+        <button class="tool-btn" id="toolArrow" title="Arrow">↗️</button>
+        <button class="tool-btn" id="toolRect" title="Rectangle">⬜</button>
+        <button class="tool-btn" id="toolBlur" title="Blur">💧</button>
+        <div class="divider"></div>
+        <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)">↩️</button>
+        <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)">↪️</button>
+    </div>
     <main>
         <div id="loading">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
