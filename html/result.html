@@ -12,19 +12,37 @@
         </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <div class="tool-group">
+                <button id="downloadPng" class="btn">PNG</button>
+                <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+                <button id="downloadWebp" class="btn premium-btn">WebP (PRO)</button>
+                <button id="downloadPdf" class="btn premium-btn">PDF (PRO)</button>
+            </div>
+            <div class="tool-group premium-only">
+                <button id="cropBtn" class="btn premium-btn">Crop (PRO)</button>
+                <button id="arrowBtn" class="btn premium-btn annotation-btn">Arrow (PRO)</button>
+                <button id="rectBtn" class="btn premium-btn annotation-btn">Rect (PRO)</button>
+                <button id="textBtn" class="btn premium-btn annotation-btn">Text (PRO)</button>
+                <button id="blurBtn" class="btn premium-btn annotation-btn">Blur (PRO)</button>
+                <button id="undoBtn" class="btn premium-btn">Undo (PRO)</button>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
-        </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
+        <aside id="historySidebar" class="hidden">
+            <h3>Recent Captures</h3>
+            <ul id="historyList"></ul>
+        </aside>
+        <div id="contentArea">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Stitching your screenshot...</p>
+            </div>
+            <div id="canvasContainer" class="hidden">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
