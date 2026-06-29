@@ -1,39 +1,98 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <meta charset="UTF-8">
+    <title>Kit Screenshot - Editor</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
     <header>
-        <div class="logo">
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <span>Kit Screenshot</span>
+        <div class="header-left">
+            <div class="logo">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <span>Kit Editor</span>
+            </div>
+            <div class="page-info">
+                <h2 id="pageTitle">Screenshot</h2>
+                <p id="pageUrl"></p>
+            </div>
         </div>
-        <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+        <div class="header-actions">
+            <div class="export-group">
+                <input type="text" id="filenameInput" placeholder="Filename" class="input">
+                <select id="exportFormat" class="input">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG (PRO)</option>
+                    <option value="webp">WebP (PRO)</option>
+                    <option value="pdf">PDF (PRO)</option>
+                </select>
+                <button id="downloadBtn" class="btn primary-btn">Download</button>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
-    <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
-        </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
-        <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+
+    <div class="editor-container">
+        <aside class="toolbar">
+            <div class="tool-section">
+                <h3>Edit</h3>
+                <button id="cropBtn" class="tool-btn" title="Crop (PRO)">
+                    <span class="icon">✂️</span>
+                </button>
             </div>
+            <div class="tool-section">
+                <h3>Annotate</h3>
+                <button id="tool-rect" class="tool-btn" title="Rectangle">
+                    <span class="icon">⬜</span>
+                </button>
+                <button id="tool-arrow" class="tool-btn" title="Arrow">
+                    <span class="icon">↗️</span>
+                </button>
+                <button id="tool-text" class="tool-btn" title="Text">
+                    <span class="icon">T</span>
+                </button>
+                <button id="tool-blur" class="tool-btn" title="Blur (PRO)">
+                    <span class="icon">🌫️</span>
+                </button>
+            </div>
+            <div class="tool-section">
+                <h3>History</h3>
+                <div id="historyList" class="history-list">
+                    <!-- History items will be injected here -->
+                </div>
+            </div>
+            <div class="tool-footer">
+                <button id="undoBtn" class="tool-btn" title="Undo (Ctrl+Z)">
+                    <span class="icon">↩️</span>
+                </button>
+                <button id="redoBtn" class="tool-btn" title="Redo (Ctrl+Y)">
+                    <span class="icon">↪️</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="canvas-wrapper">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Processing screenshot...</p>
+            </div>
+            <div id="canvasArea" class="hidden">
+                <div id="canvasContainer">
+                    <canvas id="resultCanvas"></canvas>
+                    <canvas id="annotationCanvas"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="cropOverlay" class="hidden">
+        <div id="cropArea"></div>
+        <div class="crop-actions">
+            <button id="confirmCrop" class="btn primary-btn">Confirm Crop</button>
+            <button id="cancelCrop" class="btn">Cancel</button>
         </div>
-    </main>
+    </div>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
