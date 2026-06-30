@@ -1,34 +1,91 @@
 const extpay = ExtPay('kit');
 
-document.getElementById('captureFullPage').addEventListener('click', async () => {
-    const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+async function checkStatus() {
+    const user = await extpay.getUser();
+    if (user.paid) {
+        document.getElementById('goPremium').classList.add('hidden');
+        document.getElementById('manageSubscription').classList.remove('hidden');
+        document.querySelectorAll('.premium-badge').forEach(b => b.classList.add('hidden'));
+    }
+}
 
-    if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
-        document.getElementById('status').textContent = 'Cannot capture internal pages.';
+async function getActiveTab() {
+    const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+    return tab;
+}
+
+function updateStatus(msg) {
+    document.getElementById('status').textContent = msg;
+}
+
+async function injectContentScript(tabId) {
+    try {
+        await chrome.scripting.executeScript({
+            target: {tabId: tabId},
+            files: ['js/content.js']
+        });
+    } catch (e) {
+        console.log('Script already injected or failed:', e);
+    }
+}
+
+document.getElementById('captureVisible').addEventListener('click', async () => {
+    const tab = await getActiveTab();
+    if (!tab) return;
+
+    updateStatus('Capturing...');
+    chrome.tabs.captureVisibleTab(null, {format: 'png'}, (dataUrl) => {
+        chrome.runtime.sendMessage({
+            action: 'show_result',
+            captures: [{dataUrl, x: 0, y: 0}],
+            totalWidth: tab.width,
+            totalHeight: tab.height,
+            devicePixelRatio: window.devicePixelRatio, // Note: This might be different from tab's DPR
+            title: tab.title,
+            url: tab.url
+        });
+        window.close();
+    });
+});
+
+document.getElementById('captureFullPage').addEventListener('click', async () => {
+    const tab = await getActiveTab();
+    if (!tab || tab.url.startsWith('chrome://')) {
+        updateStatus('Cannot capture this page.');
         return;
     }
 
-    document.getElementById('status').textContent = 'Capturing...';
+    updateStatus('Capturing full page...');
+    const user = await extpay.getUser();
+    await injectContentScript(tab.id);
 
-    // Inject content script if not already there
-    try {
-        await chrome.scripting.executeScript({
-            target: {tabId: tab.id},
-            files: ['js/content.js']
-        });
+    chrome.tabs.sendMessage(tab.id, {
+        action: 'scroll_and_capture',
+        isPremium: user.paid
+    }, () => {
+        window.close();
+    });
+});
 
-        chrome.tabs.sendMessage(tab.id, {action: 'scroll_and_capture'}, (response) => {
-            if (chrome.runtime.lastError) {
-                console.error(chrome.runtime.lastError);
-                document.getElementById('status').textContent = 'Error. Refresh page and try again.';
-            } else {
-                window.close(); // Close popup
-            }
-        });
-    } catch (err) {
-        console.error(err);
-        document.getElementById('status').textContent = 'Failed to start capture.';
+document.getElementById('captureSelection').addEventListener('click', async () => {
+    const user = await extpay.getUser();
+    if (!user.paid) {
+        extpay.openPaymentPage();
+        return;
     }
+
+    const tab = await getActiveTab();
+    if (!tab || tab.url.startsWith('chrome://')) {
+        updateStatus('Cannot capture this page.');
+        return;
+    }
+
+    updateStatus('Select area on page...');
+    await injectContentScript(tab.id);
+
+    chrome.tabs.sendMessage(tab.id, {action: 'capture_selection'}, () => {
+        window.close();
+    });
 });
 
 document.getElementById('goPremium').addEventListener('click', () => {
@@ -39,9 +96,4 @@ document.getElementById('manageSubscription').addEventListener('click', () => {
     extpay.openPaymentPage();
 });
 
-extpay.getUser().then(user => {
-    if (user.paid) {
-        document.getElementById('goPremium').classList.add('hidden');
-        document.getElementById('manageSubscription').classList.remove('hidden');
-    }
-});
+checkStatus();
