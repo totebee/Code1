@@ -1,25 +1,66 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Kit Screenshot</title>
     <link rel="stylesheet" href="../css/popup.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <h1>Kit Screenshot</h1>
-        </header>
-        <div class="content">
-            <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
-                Capture Full Page
+            <div class="brand">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <span class="brand-name">Kit Screenshot</span>
+            </div>
+            <button id="manageSubscription" class="btn-icon hidden" title="Manage Subscription">
+                <span class="icon">⚙️</span>
             </button>
-            <div id="status" class="status-msg">Ready</div>
+        </header>
+
+        <div class="capture-options">
+            <button id="captureFullPage" class="capture-btn primary">
+                <div class="btn-content">
+                    <span class="icon">📄</span>
+                    <div class="btn-text">
+                        <span class="title">Capture Full Page</span>
+                        <span class="subtitle">Scrolled screenshot</span>
+                    </div>
+                </div>
+            </button>
+
+            <button id="captureVisibleArea" class="capture-btn">
+                <div class="btn-content">
+                    <span class="icon">🖥️</span>
+                    <div class="btn-text">
+                        <span class="title">Capture Visible Area</span>
+                        <span class="subtitle">Current viewport</span>
+                    </div>
+                </div>
+            </button>
+
+            <button id="captureSelection" class="capture-btn premium-feature">
+                <div class="btn-content">
+                    <span class="icon">✂️</span>
+                    <div class="btn-text">
+                        <span class="title">Capture Selection (PRO)</span>
+                        <span class="subtitle">Drag to select area</span>
+                    </div>
+                </div>
+            </button>
         </div>
+
+        <div id="status" class="status-msg">Ready to capture</div>
+
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <button id="goPremium" class="upgrade-btn">
+                <span>⭐ Go Premium</span>
+                <span class="price">$5/month</span>
+            </button>
+            <div class="links">
+                <a href="#" id="viewHistory">History</a>
+                <span class="separator">•</span>
+                <a href="https://extensionpay.com/home/extension/kit/edit" target="_blank">Support</a>
+            </div>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>

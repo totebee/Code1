@@ -1,39 +1,77 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Kit Screenshot - Result</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
     <header>
-        <div class="logo">
-            <img src="../assets/icon32.png" alt="Kit Logo">
-            <span>Kit Screenshot</span>
+        <div class="header-left">
+            <div class="logo">
+                <img src="../assets/icon32.png" alt="Kit Logo">
+                <span>Kit Screenshot</span>
+            </div>
+            <div class="toolbar" id="mainToolbar">
+                <div class="tool-group">
+                    <button id="toolSelect" class="tool-btn active" title="Select"><span class="icon">🖱️</span></button>
+                    <button id="toolRect" class="tool-btn premium-only" title="Rectangle (PRO)"><span class="icon">⬜</span></button>
+                    <button id="toolText" class="tool-btn premium-only" title="Text (PRO)"><span class="icon">T</span></button>
+                    <button id="toolBlur" class="tool-btn premium-only" title="Blur (PRO)"><span class="icon">🌫️</span></button>
+                </div>
+                <div class="tool-group">
+                    <button id="undoBtn" class="tool-btn" title="Undo" disabled><span class="icon">↩️</span></button>
+                    <button id="redoBtn" class="tool-btn" title="Redo" disabled><span class="icon">↪️</span></button>
+                </div>
+                <div class="tool-group premium-only">
+                    <input type="color" id="colorPicker" value="#ef4444" title="Color (PRO)">
+                    <select id="strokeWidth" title="Size (PRO)">
+                        <option value="2">Thin</option>
+                        <option value="5" selected>Medium</option>
+                        <option value="10">Thick</option>
+                    </select>
+                </div>
+            </div>
         </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <input type="text" id="filenameInput" placeholder="Filename {title}" class="input premium-only">
+            <div class="dropdown">
+                <button id="downloadBtn" class="btn primary-btn">Download ▾</button>
+                <div class="dropdown-content">
+                    <a href="#" id="downloadPng">PNG Image</a>
+                    <a href="#" id="downloadJpg" class="premium-only">JPG Image (PRO)</a>
+                    <a href="#" id="downloadWebp" class="premium-only">WebP Image (PRO)</a>
+                    <a href="#" id="downloadPdf" class="premium-only">PDF Document (PRO)</a>
+                </div>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            <button id="historyBtn" class="btn secondary-btn" title="History"><span class="icon">🕒</span></button>
         </div>
     </header>
+
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
-        </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
-        <div id="cropOverlay" class="hidden">
-            <div id="cropArea"></div>
-            <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+        <aside id="historySidebar" class="sidebar hidden">
+            <div class="sidebar-header">
+                <h3>History</h3>
+                <button id="closeHistory" class="close-btn">&times;</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </aside>
+
+        <div id="editorArea">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Processing screenshot...</p>
+            </div>
+            <div id="canvasWrapper" class="hidden">
+                <div id="canvasContainer">
+                    <canvas id="resultCanvas"></canvas>
+                    <canvas id="annotationCanvas"></canvas>
+                </div>
             </div>
         </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
