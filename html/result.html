@@ -11,6 +11,14 @@
             <span>Kit Screenshot</span>
         </div>
         <div class="actions">
+            <div class="tool-group">
+                <button id="rectTool" class="tool-btn premium-btn" title="Rectangle (PRO)"><span class="icon">⬜</span></button>
+                <button id="arrowTool" class="tool-btn premium-btn" title="Arrow (PRO)"><span class="icon">↗️</span></button>
+                <button id="textTool" class="tool-btn premium-btn" title="Text (PRO)"><span class="icon">T</span></button>
+                <button id="blurTool" class="tool-btn premium-btn" title="Blur (PRO)"><span class="icon">🌫️</span></button>
+                <button id="undoBtn" class="tool-btn" title="Undo"><span class="icon">↩️</span></button>
+                <button id="redoBtn" class="tool-btn" title="Redo"><span class="icon">↪️</span></button>
+            </div>
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
             <button id="downloadPng" class="btn">Download PNG</button>
             <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
@@ -19,12 +27,25 @@
         </div>
     </header>
     <main>
+        <aside id="historySidebar" class="hidden">
+            <div class="sidebar-header">
+                <h3>History</h3>
+                <button id="toggleHistory" class="close-btn">&times;</button>
+            </div>
+            <div id="historyList"></div>
+        </aside>
         <div id="loading">
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
+        <div id="canvasContainer" class="hidden">
+            <div class="export-options">
+                <button id="downloadJpg" class="btn premium-btn">JPG (PRO)</button>
+                <button id="downloadWebp" class="btn premium-btn">WebP (PRO)</button>
+                <button id="showHistory" class="btn">History</button>
+            </div>
             <canvas id="resultCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
         </div>
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
