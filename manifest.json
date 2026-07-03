@@ -2,9 +2,10 @@
   "manifest_version": 3,
   "name": "Kit Screenshot - Full Page Capture",
   "version": "1.0.0",
-  "description": "Capture full page screenshots easily. Export to PNG or PDF. Professional tools for your browser.",
+  "description": "Capture full page screenshots easily. Export to PNG, JPG, WebP or PDF. Professional tools for your browser.",
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "activeTab",
     "scripting",
     "tabs"
@@ -45,7 +46,8 @@
     {
       "resources": [
         "js/jspdf.umd.min.js",
-        "html/result.html"
+        "html/result.html",
+        "assets/*"
       ],
       "matches": [
         "<all_urls>"
