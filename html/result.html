@@ -10,26 +10,48 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <button class="tool-btn active" data-tool="select" title="Select/Move"><span class="icon">🖱️</span></button>
+            <button class="tool-btn premium-only" data-tool="brush" title="Brush (PRO)"><span class="icon">🖌️</span></button>
+            <button class="tool-btn premium-only" data-tool="rect" title="Rectangle (PRO)"><span class="icon">⬜</span></button>
+            <button class="tool-btn premium-only" data-tool="arrow" title="Arrow (PRO)"><span class="icon">↗️</span></button>
+            <button class="tool-btn premium-only" data-tool="text" title="Text (PRO)"><span class="icon">T</span></button>
+            <button class="tool-btn premium-only" data-tool="blur" title="Blur (PRO)"><span class="icon">🌫️</span></button>
+            <div class="divider"></div>
+            <button id="undoBtn" class="tool-btn" title="Undo"><span class="icon">↩️</span></button>
+            <button id="redoBtn" class="tool-btn" title="Redo"><span class="icon">↪️</span></button>
+        </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
             <button id="downloadPng" class="btn">Download PNG</button>
             <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <button id="cropBtn" class="btn premium-btn">Crop (PRO)</button>
+            <button id="toggleHistory" class="btn">History</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+        <div class="workspace">
+            <div id="historySidebar" class="sidebar hidden">
+                <h3>Capture History</h3>
+                <div id="historyList"></div>
+            </div>
+            <div class="canvas-wrapper">
+                <div id="loading">
+                    <div class="spinner"></div>
+                    <p>Stitching your screenshot...</p>
+                </div>
+                <div id="canvasContainer" class="hidden">
+                    <canvas id="resultCanvas"></canvas>
+                    <canvas id="annotationCanvas"></canvas>
+                </div>
+            </div>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
+                <button id="confirmCrop" class="btn primary-btn">Confirm Crop</button>
                 <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
             </div>
         </div>
