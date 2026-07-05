@@ -10,12 +10,33 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="undoBtn" class="tool-btn" title="Undo (Ctrl+Z)">↩️</button>
+                <button id="redoBtn" class="tool-btn" title="Redo (Ctrl+Y)">↪️</button>
+            </div>
+            <div class="tool-divider"></div>
+            <div class="tool-group">
+                <button id="rectBtn" class="tool-btn">⬜</button>
+                <button id="arrowBtn" class="tool-btn">↗️</button>
+                <button id="textBtn" class="tool-btn">T</button>
+                <button id="blurBtn" class="tool-btn">🌫️</button>
+                <button id="cropBtn" class="tool-btn premium-feature">✂️</button>
+            </div>
+        </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <div class="dropdown">
+                <button id="downloadBtn" class="btn primary-btn">Download ▼</button>
+                <div class="dropdown-content">
+                    <a href="#" id="downloadPng">PNG</a>
+                    <a href="#" id="downloadJpg" class="premium-feature">JPG (PRO)</a>
+                    <a href="#" id="downloadWebp" class="premium-feature">WebP (PRO)</a>
+                    <a href="#" id="downloadPdf" class="premium-feature">PDF (PRO)</a>
+                </div>
+            </div>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
+            <button id="historyBtn" class="btn">History</button>
         </div>
     </header>
     <main>
@@ -23,9 +44,13 @@
             <div class="spinner"></div>
             <p>Stitching your screenshot...</p>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
+        <div id="canvasWrapper">
+            <div id="canvasContainer">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
@@ -33,6 +58,14 @@
                 <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
             </div>
         </div>
+
+        <aside id="historySidebar" class="hidden">
+            <div class="sidebar-header">
+                <h3>Recent Captures</h3>
+                <button id="closeHistory">×</button>
+            </div>
+            <div id="historyList"></div>
+        </aside>
     </main>
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
