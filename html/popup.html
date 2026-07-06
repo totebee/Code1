@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Kit Screenshot</title>
     <link rel="stylesheet" href="../css/popup.css">
 </head>
@@ -12,14 +13,27 @@
         </header>
         <div class="content">
             <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
+                <span class="icon">📄</span>
                 Capture Full Page
             </button>
+            <button id="captureVisible" class="btn primary-btn">
+                <span class="icon">🖼️</span>
+                Capture Visible Area
+            </button>
+            <button id="captureSelection" class="btn secondary-btn premium-feature">
+                <span class="icon">✂️</span>
+                Capture Selection (PRO)
+            </button>
+
+            <div id="progressContainer" class="progress-container hidden">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
             <div id="status" class="status-msg">Ready</div>
         </div>
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
-            <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
+            <button id="goPremium" class="btn primary-btn upgrade-btn">Go Premium</button>
+            <button id="manageSubscription" class="btn secondary-btn hidden">Manage Subscription</button>
+            <div class="status-msg">Powered by Kit</div>
         </footer>
     </div>
     <script src="../js/ExtPay.js"></script>

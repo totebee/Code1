@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kit Screenshot - Result</title>
+    <meta charset="UTF-8">
+    <title>Kit Screenshot - Editor</title>
     <link rel="stylesheet" href="../css/result.css">
 </head>
 <body>
@@ -10,27 +11,52 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <button id="toolCursor" class="tool-btn active" title="Select (ESC)"><span class="icon">🖱️</span></button>
+            <button id="toolRect" class="tool-btn" title="Rectangle (R)"><span class="icon">⬜</span></button>
+            <button id="toolArrow" class="tool-btn" title="Arrow (A)"><span class="icon">↗️</span></button>
+            <button id="toolText" class="tool-btn" title="Text (T)"><span class="icon">T</span></button>
+            <button id="toolBlur" class="tool-btn" title="Blur (B)"><span class="icon">🌫️</span></button>
+            <div style="width: 1px; height: 20px; background: #e2e8f0; margin: 0 5px;"></div>
+            <button id="undoBtn" class="tool-btn" title="Undo (Ctrl+Z)"><span class="icon">↩️</span></button>
+            <button id="redoBtn" class="tool-btn" title="Redo (Ctrl+Y)"><span class="icon">↪️</span></button>
+        </div>
         <div class="actions">
-            <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <input type="text" id="filenameInput" placeholder="Custom Filename (PRO)" class="input">
+            <select id="exportFormat" class="input" style="width: 100px;">
+                <option value="png">PNG</option>
+                <option value="jpg">JPG (PRO)</option>
+                <option value="webp">WebP (PRO)</option>
+                <option value="pdf">PDF (PRO)</option>
+            </select>
+            <button id="downloadBtn" class="btn upgrade-btn">Download</button>
+            <button id="cropBtn" class="btn premium-btn">Crop (PRO)</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
-        </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
+        <aside class="sidebar">
+            <h2><span class="icon">🕒</span> History</h2>
+            <ul id="historyList" class="history-list">
+                <!-- History items will be injected here -->
+            </ul>
+        </aside>
+        <section class="viewer">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Preparing your screenshot...</p>
+            </div>
+            <div id="canvasContainer" class="hidden">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
+        </section>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn upgrade-btn">Confirm Crop</button>
+                <button id="cancelCrop" class="btn">Cancel</button>
             </div>
         </div>
     </main>
