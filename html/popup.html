@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>Kit Screenshot</title>
+    <meta charset="utf-8">
     <link rel="stylesheet" href="../css/popup.css">
 </head>
 <body>
@@ -10,15 +11,33 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <h1>Kit Screenshot</h1>
         </header>
+
         <div class="content">
             <button id="captureFullPage" class="btn primary-btn">
-                <span class="icon">📸</span>
+                <span class="icon">📄</span>
                 Capture Full Page
             </button>
+            <button id="captureVisible" class="btn primary-btn">
+                <span class="icon">🖼️</span>
+                Capture Visible Area
+            </button>
+            <button id="captureSelection" class="btn primary-btn">
+                <span class="icon">✂️</span>
+                Capture Selection
+            </button>
+
+            <div id="progressContainer" class="hidden">
+                <div id="progressBar">
+                    <div id="progressFill"></div>
+                </div>
+                <div id="progressText">0%</div>
+            </div>
+
             <div id="status" class="status-msg">Ready</div>
         </div>
+
         <footer>
-            <button id="goPremium" class="btn secondary-btn">Go Premium</button>
+            <button id="goPremium" class="btn upgrade-btn">Go Premium (PRO)</button>
             <button id="manageSubscription" class="btn hidden">Manage Subscription</button>
         </footer>
     </div>
