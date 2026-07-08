@@ -10,30 +10,64 @@
             <img src="../assets/icon32.png" alt="Kit Logo">
             <span>Kit Screenshot</span>
         </div>
+        <div class="toolbar">
+            <div class="tool-group">
+                <button id="toolSelect" class="tool-btn active" title="Select (V)">↖️</button>
+                <button id="toolRect" class="tool-btn premium-feature" title="Rectangle (R)">⬜</button>
+                <button id="toolArrow" class="tool-btn premium-feature" title="Arrow (A)">↗️</button>
+                <button id="toolText" class="tool-btn premium-feature" title="Text (T)">T</button>
+                <button id="toolBlur" class="tool-btn premium-feature" title="Blur (B)">🌫️</button>
+            </div>
+            <div class="divider"></div>
+            <div class="tool-group">
+                <button id="undoBtn" class="tool-btn" title="Undo (Ctrl+Z)">↩️</button>
+                <button id="redoBtn" class="tool-btn" title="Redo (Ctrl+Y)">↪️</button>
+            </div>
+            <div class="divider"></div>
+            <div class="tool-group">
+                <button id="cropBtn" class="btn premium-btn">Crop</button>
+            </div>
+        </div>
         <div class="actions">
             <input type="text" id="filenameInput" placeholder="Filename (PRO)" class="input premium-input">
-            <button id="downloadPng" class="btn">Download PNG</button>
-            <button id="downloadPdf" class="btn premium-btn">Download PDF (PRO)</button>
-            <button id="cropBtn" class="btn premium-btn">Crop Image (PRO)</button>
+            <button id="downloadPng" class="btn primary">Download PNG</button>
+            <button id="downloadPdf" class="btn premium-btn">Download PDF</button>
+            <button id="toggleHistory" class="btn secondary">History</button>
             <button id="goPremium" class="btn upgrade-btn">Go Premium</button>
         </div>
     </header>
+
     <main>
-        <div id="loading">
-            <div class="spinner"></div>
-            <p>Stitching your screenshot...</p>
+        <aside id="historySidebar" class="hidden">
+            <div class="sidebar-header">
+                <h3>Capture History</h3>
+                <button id="closeHistory" class="close-btn">&times;</button>
+            </div>
+            <div id="historyList">
+                <!-- History items will be injected here -->
+            </div>
+        </aside>
+
+        <div id="editorArea">
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Stitching your screenshot...</p>
+            </div>
+            <div id="canvasContainer" class="hidden">
+                <canvas id="resultCanvas"></canvas>
+                <canvas id="annotationCanvas"></canvas>
+            </div>
         </div>
-        <div id="canvasContainer">
-            <canvas id="resultCanvas"></canvas>
-        </div>
+
         <div id="cropOverlay" class="hidden">
             <div id="cropArea"></div>
             <div class="crop-actions">
-                <button id="confirmCrop" class="btn">Confirm Crop</button>
-                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                <button id="confirmCrop" class="btn primary">Confirm</button>
+                <button id="cancelCrop" class="btn secondary">Cancel</button>
             </div>
         </div>
     </main>
+
     <script src="../js/ExtPay.js"></script>
     <script src="../js/jspdf.umd.min.js"></script>
     <script src="../js/result.js"></script>
